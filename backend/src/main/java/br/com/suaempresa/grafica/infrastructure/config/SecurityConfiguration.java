@@ -27,6 +27,7 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/users/**", "/api/roles/**").hasRole("ADMIN")
                         .requestMatchers("/api/catalog-items/**").hasAnyRole("ADMIN", "SALES")
                         .requestMatchers("/api/materials/**").hasAnyRole("ADMIN", "PRODUCTION")
+                        .requestMatchers("/api/production-jobs/**").hasAnyRole("ADMIN", "PRODUCTION")
                         .requestMatchers("/api/customers/**", "/api/quotes/**").hasAnyRole("ADMIN", "SALES")
                         .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "SALES", "PRODUCTION", "FINANCE")
                         .anyRequest().authenticated())

@@ -435,6 +435,70 @@ class HttpApiIntegrationTest {
         assertThat(((Map<?, ?>) orderItems.getFirst().get("catalogItem")).get("sku")).isEqualTo("CAT-BANNER");
         }
 
+        @Test
+        void shouldCreateAndFetchProductionJobViaHttp() throws Exception {
+        insertProductionUser();
+
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "description", "Lote impressao",
+                    "quantity", 3,
+                    "unitPrice", 30.00,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+        postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+        postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+
+        var convertResponse = postJson(
+            "/api/quotes/" + quoteId + "/convert-to-order",
+            Map.of("paymentTerms", "30 dias"),
+            basicAuthorization());
+        var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
+
+        var createProductionJobResponse = postJson(
+            "/api/production-jobs",
+            Map.of(
+                "orderId", orderId,
+                "notes", "Planejamento inicial"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        assertThat(createProductionJobResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var createdProductionJob = readBody(createProductionJobResponse);
+        var productionJobId = UUID.fromString(createdProductionJob.get("id").toString());
+        assertThat(createdProductionJob.get("status")).isEqualTo("PENDING");
+        var createdItems = (java.util.List<Map<String, Object>>) createdProductionJob.get("items");
+        assertThat(createdItems).hasSize(1);
+        assertThat(new BigDecimal(createdItems.getFirst().get("quantityPlanned").toString())).isEqualByComparingTo("3");
+
+        var getProductionJobResponse = getJson(
+            "/api/production-jobs/" + productionJobId,
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(getProductionJobResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var persistedProductionJob = readBody(getProductionJobResponse);
+        assertThat(persistedProductionJob.get("notes")).isEqualTo("Planejamento inicial");
+        }
+
+        @Test
+        void shouldRejectProductionJobCreationForSalesProfile() throws Exception {
+        insertSalesUser();
+
+        var response = postJson(
+            "/api/production-jobs",
+            Map.of("orderId", UUID.randomUUID()),
+            basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+        }
+
     private HttpResponse<String> postJson(String path, Object body, String authorizationHeader) throws Exception {
         var builder = HttpRequest.newBuilder(baseUri(path))
                 .header("Content-Type", "application/json");

@@ -17,6 +17,9 @@ import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialsUseC
 import br.com.suaempresa.grafica.application.inventory.usecase.RegisterInventoryMovementUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
@@ -29,6 +32,7 @@ import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
 import br.com.suaempresa.grafica.domain.inventory.port.InventoryMovementRepository;
 import br.com.suaempresa.grafica.domain.inventory.port.MaterialRepository;
 import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
+import br.com.suaempresa.grafica.domain.production.port.ProductionJobRepository;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;
@@ -174,5 +178,23 @@ public class ApplicationBeanConfiguration {
     @Bean
     GetOrderUseCase getOrderUseCase(OrderRepository orderRepository) {
         return new GetOrderUseCase(orderRepository);
+    }
+
+    @Bean
+    CreateProductionJobUseCase createProductionJobUseCase(
+            OrderRepository orderRepository,
+            ProductionJobRepository productionJobRepository,
+            Clock clock) {
+        return new CreateProductionJobUseCase(orderRepository, productionJobRepository, clock);
+    }
+
+    @Bean
+    GetProductionJobUseCase getProductionJobUseCase(ProductionJobRepository productionJobRepository) {
+        return new GetProductionJobUseCase(productionJobRepository);
+    }
+
+    @Bean
+    ListProductionJobsUseCase listProductionJobsUseCase(ProductionJobRepository productionJobRepository) {
+        return new ListProductionJobsUseCase(productionJobRepository);
     }
 }
