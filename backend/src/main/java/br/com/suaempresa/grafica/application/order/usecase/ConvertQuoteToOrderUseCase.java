@@ -6,6 +6,7 @@ import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import java.time.Clock;
 import java.time.OffsetDateTime;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 
 public final class ConvertQuoteToOrderUseCase {
@@ -23,7 +24,7 @@ public final class ConvertQuoteToOrderUseCase {
     public Order execute(ConvertQuoteToOrderCommand command) {
         Objects.requireNonNull(command, "command must not be null");
         var quote = quoteRepository.findById(command.quoteId())
-                .orElseThrow(() -> new IllegalStateException("quote not found"));
+                .orElseThrow(() -> new NoSuchElementException("quote not found"));
 
         orderRepository.findByQuoteId(command.quoteId())
                 .ifPresent(existing -> {

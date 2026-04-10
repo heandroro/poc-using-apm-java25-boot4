@@ -7,6 +7,10 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SpringDataOrderJpaRepository extends JpaRepository<OrderJpaEntity, UUID> {
 
+    @Override
+    @EntityGraph(attributePaths = "items")
+    Optional<OrderJpaEntity> findById(UUID id);
+
     @EntityGraph(attributePaths = "items")
     Optional<OrderJpaEntity> findByQuoteId(UUID quoteId);
 }

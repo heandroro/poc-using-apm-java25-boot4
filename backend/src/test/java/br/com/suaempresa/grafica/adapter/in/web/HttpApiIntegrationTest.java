@@ -114,6 +114,55 @@ class HttpApiIntegrationTest {
                 assertThat(((java.util.List<?>) quote.get("items"))).hasSize(1);
     }
 
+        @Test
+        void should_convert_approved_quote_to_order_via_http() throws Exception {
+                var userId = UUID.randomUUID();
+                var customerId = UUID.randomUUID();
+                insertUser(userId);
+                insertCustomer(customerId);
+
+                var createQuoteResponse = postJson(
+                                "/api/quotes",
+                                Map.of(
+                                                "customerId", customerId,
+                                                "createdBy", userId,
+                                                "items", java.util.List.of(Map.of(
+                                                                "description", "Folder institucional",
+                                                                "quantity", 4,
+                                                                "unitPrice", 25.00,
+                                                                "discountAmount", 0.00))));
+
+                var quote = readBody(createQuoteResponse);
+                var quoteId = UUID.fromString(quote.get("id").toString());
+
+                var sendResponse = postJson("/api/quotes/" + quoteId + "/send", Map.of());
+                assertThat(sendResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+                assertThat(readBody(sendResponse).get("status")).isEqualTo("SENT");
+
+                var approveResponse = postJson("/api/quotes/" + quoteId + "/approve", Map.of());
+                assertThat(approveResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+                assertThat(readBody(approveResponse).get("status")).isEqualTo("APPROVED");
+
+                var convertResponse = postJson(
+                                "/api/quotes/" + quoteId + "/convert-to-order",
+                                Map.of(
+                                                "dueDate", "2026-05-05",
+                                                "paymentTerms", "50/50"));
+
+                assertThat(convertResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+                assertThat(convertResponse.headers().firstValue("location")).isPresent();
+                var order = readBody(convertResponse);
+                assertThat(order.get("quoteId").toString()).isEqualTo(quoteId.toString());
+                assertThat(order.get("status")).isEqualTo("DRAFT");
+                assertThat(new BigDecimal(order.get("totalAmount").toString())).isEqualByComparingTo("100.00");
+
+                var getOrderResponse = getJson(convertResponse.headers().firstValue("location").orElseThrow());
+                assertThat(getOrderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+                var persistedOrder = readBody(getOrderResponse);
+                assertThat(persistedOrder.get("paymentTerms")).isEqualTo("50/50");
+                assertThat(((java.util.List<?>) persistedOrder.get("items"))).hasSize(1);
+        }
+
         private HttpResponse<String> postJson(String path, Object body) throws Exception {
                 var request = HttpRequest.newBuilder(baseUri(path))
                                 .header("Content-Type", "application/json")

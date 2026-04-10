@@ -18,6 +18,11 @@ public class OrderJpaRepositoryAdapter implements OrderRepository {
         this.repository = repository;
     }
 
+        @Override
+        public Optional<Order> findById(UUID id) {
+                return repository.findById(id).map(this::toDomain);
+        }
+
     @Override
     public Optional<Order> findByQuoteId(UUID quoteId) {
         return repository.findByQuoteId(quoteId).map(this::toDomain);
