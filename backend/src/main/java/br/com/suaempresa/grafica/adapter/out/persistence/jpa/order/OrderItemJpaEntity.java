@@ -36,6 +36,9 @@ class OrderItemJpaEntity {
     @Column(name = "discount_amount", nullable = false, precision = 12, scale = 2)
     private BigDecimal discountAmount;
 
+    @Column(name = "total_amount", nullable = false, precision = 12, scale = 2)
+    private BigDecimal totalAmount;
+
     protected OrderItemJpaEntity() {
     }
 
@@ -46,7 +49,8 @@ class OrderItemJpaEntity {
             String description,
             BigDecimal quantity,
             BigDecimal unitPrice,
-            BigDecimal discountAmount) {
+            BigDecimal discountAmount,
+            BigDecimal totalAmount) {
         this.id = id;
         this.order = order;
         this.catalogItemId = catalogItemId;
@@ -54,6 +58,7 @@ class OrderItemJpaEntity {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.discountAmount = discountAmount;
+        this.totalAmount = totalAmount;
     }
 
     UUID getId() {
@@ -78,5 +83,9 @@ class OrderItemJpaEntity {
 
     BigDecimal getDiscountAmount() {
         return discountAmount;
+    }
+
+    BigDecimal getTotalAmount() {
+        return totalAmount;
     }
 }

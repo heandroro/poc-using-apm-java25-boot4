@@ -11,10 +11,13 @@ import br.com.suaempresa.grafica.domain.customer.model.CustomerType;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.quote.model.QuoteStatus;
 import br.com.suaempresa.grafica.domain.shared.DocumentNumber;
+import javax.sql.DataSource;
+import org.flywaydb.core.Flyway;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.UUID;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -49,6 +52,20 @@ class PersistenceAdaptersIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private DataSource dataSource;
+
+    @BeforeEach
+    void resetDatabase() {
+        var flyway = Flyway.configure()
+                .dataSource(dataSource)
+                .locations("classpath:db/migration")
+                .cleanDisabled(false)
+                .load();
+        flyway.clean();
+        flyway.migrate();
+    }
 
     @Test
     void should_persist_customer_when_saving_through_adapter() {

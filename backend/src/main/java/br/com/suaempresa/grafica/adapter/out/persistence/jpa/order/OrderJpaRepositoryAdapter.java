@@ -47,7 +47,8 @@ public class OrderJpaRepositoryAdapter implements OrderRepository {
                         item.description(),
                         BigDecimal.valueOf(item.quantity()),
                         item.unitPrice().amount(),
-                        item.discountAmount().amount()))
+                        item.discountAmount().amount(),
+                        item.totalAmount().amount()))
                 .toList();
         entity.setItems(items);
 

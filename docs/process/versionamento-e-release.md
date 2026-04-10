@@ -30,6 +30,7 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 
 ## Politica de push
 
+- Cada branch versionada concluida pode ser publicada ao final da etapa.
 - Mudancas so de documentacao podem ser publicadas apos revisao do conteudo.
 - Mudancas com codigo exigem compilacao bem-sucedida antes do push.
 - Mudancas com codigo exigem execucao dos testes relevantes antes do push.
