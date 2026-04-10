@@ -1,0 +1,9 @@
+name: poc-using-apm-java25-boot4
+version: 1.0.0
+description: APM project for poc-using-apm-java25-boot4
+author: Leandro Yamaniha
+dependencies:
+  apm:
+  - heandroro/apm-java-25-spring-boot-4-hexagonal
+  mcp: []
+scripts: {}
