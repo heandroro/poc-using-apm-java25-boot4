@@ -9,6 +9,7 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 ## Estrutura
 
 - [glossario.md](glossario.md)
+- [process/versionamento-e-release.md](process/versionamento-e-release.md)
 - [business/visao-geral.md](business/visao-geral.md)
 - [business/regras-de-negocio.md](business/regras-de-negocio.md)
 - [business/fluxo-operacional.md](business/fluxo-operacional.md)
@@ -32,11 +33,12 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 ## Ordem de leitura recomendada
 
 1. [business/visao-geral.md](business/visao-geral.md)
-2. [business/regras-de-negocio.md](business/regras-de-negocio.md)
-3. [architecture/overview.md](architecture/overview.md)
-4. [architecture/database-model.md](architecture/database-model.md)
-5. [api/resources.md](api/resources.md)
-6. [flows/pedido-do-inicio-ao-fim.md](flows/pedido-do-inicio-ao-fim.md)
+2. [process/versionamento-e-release.md](process/versionamento-e-release.md)
+3. [business/regras-de-negocio.md](business/regras-de-negocio.md)
+4. [architecture/overview.md](architecture/overview.md)
+5. [architecture/database-model.md](architecture/database-model.md)
+6. [api/resources.md](api/resources.md)
+7. [flows/pedido-do-inicio-ao-fim.md](flows/pedido-do-inicio-ao-fim.md)
 
 ## Escopo da V1
 
