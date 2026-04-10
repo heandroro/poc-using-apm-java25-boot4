@@ -1,10 +1,18 @@
 package br.com.suaempresa.grafica.infrastructure.config;
 
+import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.userdetails.User;
+import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
@@ -14,8 +22,63 @@ public class SecurityConfiguration {
     SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
-                .authorizeHttpRequests(authorize -> authorize.anyRequest().permitAll())
+                .authorizeHttpRequests(authorize -> authorize
+                        .requestMatchers("/actuator/health", "/actuator/info", "/api/system/ping").permitAll()
+                        .requestMatchers("/api/customers/**", "/api/quotes/**").hasAnyRole("ADMIN", "SALES")
+                        .requestMatchers("/api/orders/**").hasAnyRole("ADMIN", "SALES", "PRODUCTION", "FINANCE")
+                        .anyRequest().authenticated())
                 .httpBasic(Customizer.withDefaults())
                 .build();
+    }
+
+    @Bean
+    UserDetailsService userDetailsService(JdbcTemplate jdbcTemplate) {
+        return username -> {
+            var users = jdbcTemplate.query(
+                    """
+                    select id, email, password_hash, active
+                    from users
+                    where email = ?
+                    """,
+                    (resultSet, rowNum) -> new SecurityUserRow(
+                            resultSet.getObject("id", UUID.class),
+                            resultSet.getString("email"),
+                            resultSet.getString("password_hash"),
+                            resultSet.getBoolean("active")),
+                    username);
+            if (users.isEmpty()) {
+                throw new UsernameNotFoundException("user not found");
+            }
+
+            var user = users.getFirst();
+            var authorities = jdbcTemplate.query(
+                    """
+                    select r.code
+                    from roles r
+                    join user_roles ur on ur.role_id = r.id
+                    where ur.user_id = ?
+                    order by r.code
+                    """,
+                    (resultSet, rowNum) -> new SimpleGrantedAuthority("ROLE_" + resultSet.getString("code")),
+                    user.id());
+
+            return User.withUsername(user.email())
+                    .password(user.passwordHash())
+                    .disabled(!user.active())
+                    .authorities(authorities)
+                    .build();
+        };
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    private record SecurityUserRow(
+            UUID id,
+            String email,
+            String passwordHash,
+            boolean active) {
     }
 }
