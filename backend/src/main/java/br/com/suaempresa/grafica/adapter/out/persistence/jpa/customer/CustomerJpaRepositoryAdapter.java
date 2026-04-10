@@ -4,6 +4,7 @@ import br.com.suaempresa.grafica.domain.customer.model.Customer;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.shared.DocumentNumber;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -13,6 +14,11 @@ public class CustomerJpaRepositoryAdapter implements CustomerRepository {
 
     public CustomerJpaRepositoryAdapter(SpringDataCustomerJpaRepository repository) {
         this.repository = repository;
+    }
+
+    @Override
+    public Optional<Customer> findById(UUID id) {
+        return repository.findById(id).map(this::toDomain);
     }
 
     @Override
@@ -46,8 +52,8 @@ public class CustomerJpaRepositoryAdapter implements CustomerRepository {
                 entity.getName(),
                 entity.getTradeName(),
                 entity.getDocument() == null ? null : new DocumentNumber(entity.getDocument()),
-            entity.isActive(),
-            entity.getCreatedAt(),
-            entity.getUpdatedAt());
+                entity.isActive(),
+                entity.getCreatedAt(),
+                entity.getUpdatedAt());
     }
 }

@@ -60,6 +60,36 @@ class QuoteJpaEntity {
     protected QuoteJpaEntity() {
     }
 
+    QuoteJpaEntity(
+            UUID id,
+            UUID customerId,
+            UUID createdBy,
+            QuoteStatus status,
+            LocalDate validUntil,
+            BigDecimal subtotal,
+            BigDecimal discountAmount,
+            BigDecimal totalAmount,
+            String notes,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
+        this.id = id;
+        this.customerId = customerId;
+        this.createdBy = createdBy;
+        this.status = status;
+        this.validUntil = validUntil;
+        this.subtotal = subtotal;
+        this.discountAmount = discountAmount;
+        this.totalAmount = totalAmount;
+        this.notes = notes;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+
+    void setItems(List<QuoteItemJpaEntity> items) {
+        this.items.clear();
+        this.items.addAll(items);
+    }
+
     UUID getId() {
         return id;
     }

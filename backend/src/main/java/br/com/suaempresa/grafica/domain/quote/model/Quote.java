@@ -33,6 +33,18 @@ public final class Quote {
         this.updatedAt = Objects.requireNonNull(updatedAt, "updatedAt must not be null");
     }
 
+    public static Quote create(
+            UUID id,
+            UUID customerId,
+            UUID createdBy,
+            List<QuoteItem> items,
+            OffsetDateTime now) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("quote must contain at least one item");
+        }
+        return new Quote(id, customerId, createdBy, QuoteStatus.DRAFT, items, now, now);
+    }
+
     public void send(OffsetDateTime now) {
         if (status != QuoteStatus.DRAFT) {
             throw new IllegalStateException("only draft quotes can be sent");
@@ -67,6 +79,14 @@ public final class Quote {
 
     public List<QuoteItem> items() {
         return items;
+    }
+
+    public OffsetDateTime createdAt() {
+        return createdAt;
+    }
+
+    public OffsetDateTime updatedAt() {
+        return updatedAt;
     }
 
     public Money totalAmount() {
