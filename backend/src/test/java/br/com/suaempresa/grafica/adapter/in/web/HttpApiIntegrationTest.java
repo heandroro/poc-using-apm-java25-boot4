@@ -149,6 +149,58 @@ class HttpApiIntegrationTest {
     }
 
     @Test
+    void shouldCreateListAndFetchCatalogItemViaHttp() throws Exception {
+        insertSalesUser();
+
+        var createCatalogItemResponse = postJson(
+                "/api/catalog-items",
+                Map.of(
+                        "type", "PRODUCT",
+                        "sku", "CARD-350G",
+                        "name", "Cartao 350g",
+                        "description", "Produto padrao para cartoes",
+                        "unit", "UNIT",
+                        "basePrice", 1.75,
+                        "productionLeadDays", 2),
+                basicAuthorization());
+
+        assertThat(createCatalogItemResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var createdCatalogItem = readBody(createCatalogItemResponse);
+        var catalogItemId = UUID.fromString(createdCatalogItem.get("id").toString());
+        assertThat(createdCatalogItem.get("sku")).isEqualTo("CARD-350G");
+        assertThat(createdCatalogItem.get("type")).isEqualTo("PRODUCT");
+
+        var listResponse = getJson("/api/catalog-items", basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+        assertThat(listResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var catalogItems = readListBody(listResponse);
+        assertThat(catalogItems).hasSize(1);
+        assertThat(catalogItems.getFirst().get("name")).isEqualTo("Cartao 350g");
+
+        var getResponse = getJson("/api/catalog-items/" + catalogItemId, basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+        assertThat(getResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var persistedCatalogItem = readBody(getResponse);
+        assertThat(new BigDecimal(persistedCatalogItem.get("basePrice").toString())).isEqualByComparingTo("1.75");
+    }
+
+    @Test
+    void shouldRejectCatalogItemManagementForProductionProfile() throws Exception {
+        insertProductionUser();
+
+        var response = postJson(
+                "/api/catalog-items",
+                Map.of(
+                        "type", "SERVICE",
+                        "sku", "SRV-IMP",
+                        "name", "Impressao digital",
+                        "unit", "HOUR",
+                        "basePrice", 80.00,
+                        "productionLeadDays", 1),
+                basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
     void shouldCreateMaterialAndRegisterInventoryMovementViaHttp() throws Exception {
         insertProductionUser();
 
@@ -352,9 +404,9 @@ class HttpApiIntegrationTest {
                 UUID.fromString("a3b66535-3b0a-4c0d-88dc-3a9e1c1b2222"));
     }
 
-            private void insertProductionUser() {
-            var productionUserId = UUID.randomUUID();
-            jdbcTemplate.update(
+    private void insertProductionUser() {
+        var productionUserId = UUID.randomUUID();
+        jdbcTemplate.update(
                 """
                 insert into users (id, name, email, password_hash, active, created_at, updated_at)
                 values (?, ?, ?, ?, ?, ?, ?)
@@ -366,14 +418,14 @@ class HttpApiIntegrationTest {
                 true,
                 OffsetDateTime.parse(FIXED_TIMESTAMP),
                 OffsetDateTime.parse(FIXED_TIMESTAMP));
-            jdbcTemplate.update(
+        jdbcTemplate.update(
                 """
                 insert into user_roles (user_id, role_id)
                 values (?, ?)
                 """,
                 productionUserId,
                 UUID.fromString("76d0d8aa-8f67-4bcf-b68f-bfe05a613333"));
-            }
+    }
 
     private void insertCustomer(UUID customerId) {
         jdbcTemplate.update(

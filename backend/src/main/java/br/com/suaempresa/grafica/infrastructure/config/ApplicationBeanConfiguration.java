@@ -1,5 +1,8 @@
 package br.com.suaempresa.grafica.infrastructure.config;
 
+import br.com.suaempresa.grafica.application.catalog.usecase.CreateCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.CreateUserUseCase;
@@ -16,6 +19,7 @@ import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
+import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
 import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
@@ -34,6 +38,21 @@ public class ApplicationBeanConfiguration {
     @Bean
     Clock systemClock() {
         return Clock.systemUTC();
+    }
+
+    @Bean
+    CreateCatalogItemUseCase createCatalogItemUseCase(CatalogItemRepository catalogItemRepository, Clock clock) {
+        return new CreateCatalogItemUseCase(catalogItemRepository, clock);
+    }
+
+    @Bean
+    GetCatalogItemUseCase getCatalogItemUseCase(CatalogItemRepository catalogItemRepository) {
+        return new GetCatalogItemUseCase(catalogItemRepository);
+    }
+
+    @Bean
+    ListCatalogItemsUseCase listCatalogItemsUseCase(CatalogItemRepository catalogItemRepository) {
+        return new ListCatalogItemsUseCase(catalogItemRepository);
     }
 
     @Bean
