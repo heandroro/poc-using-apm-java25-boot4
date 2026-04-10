@@ -1,5 +1,6 @@
 package br.com.suaempresa.grafica.adapter.in.web.quote;
 
+import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.order.dto.ConvertQuoteToOrderCommand;
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
 import br.com.suaempresa.grafica.application.quote.dto.CreateQuoteCommand;
@@ -11,6 +12,7 @@ import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.order.model.OrderItem;
 import br.com.suaempresa.grafica.domain.order.model.OrderStatus;
+import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.quote.model.Quote;
 import br.com.suaempresa.grafica.domain.quote.model.QuoteItem;
 import br.com.suaempresa.grafica.domain.quote.model.QuoteStatus;
@@ -40,6 +42,7 @@ public class QuoteController {
 
     private final CreateQuoteUseCase createQuoteUseCase;
     private final GetQuoteUseCase getQuoteUseCase;
+    private final GetCatalogItemUseCase getCatalogItemUseCase;
     private final SendQuoteUseCase sendQuoteUseCase;
     private final ApproveQuoteUseCase approveQuoteUseCase;
     private final ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase;
@@ -47,11 +50,13 @@ public class QuoteController {
     public QuoteController(
             CreateQuoteUseCase createQuoteUseCase,
             GetQuoteUseCase getQuoteUseCase,
+            GetCatalogItemUseCase getCatalogItemUseCase,
             SendQuoteUseCase sendQuoteUseCase,
             ApproveQuoteUseCase approveQuoteUseCase,
             ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase) {
         this.createQuoteUseCase = createQuoteUseCase;
         this.getQuoteUseCase = getQuoteUseCase;
+        this.getCatalogItemUseCase = getCatalogItemUseCase;
         this.sendQuoteUseCase = sendQuoteUseCase;
         this.approveQuoteUseCase = approveQuoteUseCase;
         this.convertQuoteToOrderUseCase = convertQuoteToOrderUseCase;
@@ -72,22 +77,22 @@ public class QuoteController {
                         .toList()));
         return ResponseEntity
                 .created(URI.create("/api/quotes/" + quote.id()))
-                .body(QuoteResponse.from(quote));
+                .body(toQuoteResponse(quote));
     }
 
     @GetMapping("/{quoteId}")
     QuoteResponse getById(@PathVariable UUID quoteId) {
-        return QuoteResponse.from(getQuoteUseCase.execute(quoteId));
+        return toQuoteResponse(getQuoteUseCase.execute(quoteId));
     }
 
     @PostMapping("/{quoteId}/send")
     QuoteResponse send(@PathVariable UUID quoteId) {
-        return QuoteResponse.from(sendQuoteUseCase.execute(quoteId));
+        return toQuoteResponse(sendQuoteUseCase.execute(quoteId));
     }
 
     @PostMapping("/{quoteId}/approve")
     QuoteResponse approve(@PathVariable UUID quoteId) {
-        return QuoteResponse.from(approveQuoteUseCase.execute(quoteId));
+        return toQuoteResponse(approveQuoteUseCase.execute(quoteId));
     }
 
     @PostMapping("/{quoteId}/convert-to-order")
@@ -100,7 +105,7 @@ public class QuoteController {
                 request.paymentTerms()));
         return ResponseEntity
                 .created(URI.create("/api/orders/" + order.id()))
-                .body(OrderResponse.from(order));
+            .body(toOrderResponse(order));
     }
 
     public record CreateQuoteRequest(
@@ -111,16 +116,16 @@ public class QuoteController {
 
     public record CreateQuoteItemRequest(
             UUID catalogItemId,
-            @NotBlank String description,
+            String description,
             @Positive int quantity,
-            @NotNull @DecimalMin("0.00") BigDecimal unitPrice,
+            @DecimalMin("0.00") BigDecimal unitPrice,
             @DecimalMin("0.00") BigDecimal discountAmount) {
     }
 
-        public record ConvertQuoteToOrderRequest(
+    public record ConvertQuoteToOrderRequest(
             LocalDate dueDate,
             String paymentTerms) {
-        }
+    }
 
     public record QuoteResponse(
             UUID id,
@@ -132,38 +137,17 @@ public class QuoteController {
             OffsetDateTime updatedAt,
             List<QuoteItemResponse> items) {
 
-        static QuoteResponse from(Quote quote) {
-            return new QuoteResponse(
-                    quote.id(),
-                    quote.customerId(),
-                    quote.createdBy(),
-                    quote.status(),
-                    quote.totalAmount().amount(),
-                    quote.createdAt(),
-                    quote.updatedAt(),
-                    quote.items().stream().map(QuoteItemResponse::from).toList());
-        }
     }
 
     public record QuoteItemResponse(
             UUID id,
             UUID catalogItemId,
+            CatalogItemSummary catalogItem,
             String description,
             int quantity,
             BigDecimal unitPrice,
             BigDecimal discountAmount,
             BigDecimal totalAmount) {
-
-        static QuoteItemResponse from(QuoteItem item) {
-            return new QuoteItemResponse(
-                    item.id(),
-                    item.catalogItemId(),
-                    item.description(),
-                    item.quantity(),
-                    item.unitPrice().amount(),
-                    item.discountAmount().amount(),
-                    item.totalAmount().amount());
-        }
     }
 
     public record OrderResponse(
@@ -179,40 +163,92 @@ public class QuoteController {
             OffsetDateTime updatedAt,
             List<OrderItemResponse> items) {
 
-        static OrderResponse from(Order order) {
-            return new OrderResponse(
-                    order.id(),
-                    order.customerId(),
-                    order.quoteId(),
-                    order.createdBy(),
-                    order.status(),
-                    order.dueDate(),
-                    order.paymentTerms(),
-                    order.totalAmount().amount(),
-                    order.createdAt(),
-                    order.updatedAt(),
-                    order.items().stream().map(OrderItemResponse::from).toList());
-        }
     }
 
     public record OrderItemResponse(
             UUID id,
             UUID catalogItemId,
+            CatalogItemSummary catalogItem,
             String description,
             int quantity,
             BigDecimal unitPrice,
             BigDecimal discountAmount,
             BigDecimal totalAmount) {
 
-        static OrderItemResponse from(OrderItem item) {
-            return new OrderItemResponse(
-                    item.id(),
-                    item.catalogItemId(),
-                    item.description(),
-                    item.quantity(),
-                    item.unitPrice().amount(),
-                    item.discountAmount().amount(),
-                    item.totalAmount().amount());
+    }
+
+    public record CatalogItemSummary(
+            UUID id,
+            String sku,
+            String name,
+            String unit,
+            BigDecimal basePrice) {
+
+        static CatalogItemSummary from(CatalogItem catalogItem) {
+            return new CatalogItemSummary(
+                    catalogItem.id(),
+                    catalogItem.sku(),
+                    catalogItem.name(),
+                    catalogItem.unit(),
+                    catalogItem.basePrice());
         }
+    }
+
+    private QuoteResponse toQuoteResponse(Quote quote) {
+        return new QuoteResponse(
+                quote.id(),
+                quote.customerId(),
+                quote.createdBy(),
+                quote.status(),
+                quote.totalAmount().amount(),
+                quote.createdAt(),
+                quote.updatedAt(),
+                quote.items().stream().map(this::toQuoteItemResponse).toList());
+    }
+
+    private QuoteItemResponse toQuoteItemResponse(QuoteItem item) {
+        return new QuoteItemResponse(
+                item.id(),
+                item.catalogItemId(),
+                resolveCatalogItemSummary(item.catalogItemId()),
+                item.description(),
+                item.quantity(),
+                item.unitPrice().amount(),
+                item.discountAmount().amount(),
+                item.totalAmount().amount());
+    }
+
+    private OrderResponse toOrderResponse(Order order) {
+        return new OrderResponse(
+                order.id(),
+                order.customerId(),
+                order.quoteId(),
+                order.createdBy(),
+                order.status(),
+                order.dueDate(),
+                order.paymentTerms(),
+                order.totalAmount().amount(),
+                order.createdAt(),
+                order.updatedAt(),
+                order.items().stream().map(this::toOrderItemResponse).toList());
+    }
+
+    private OrderItemResponse toOrderItemResponse(OrderItem item) {
+        return new OrderItemResponse(
+                item.id(),
+                item.catalogItemId(),
+                resolveCatalogItemSummary(item.catalogItemId()),
+                item.description(),
+                item.quantity(),
+                item.unitPrice().amount(),
+                item.discountAmount().amount(),
+                item.totalAmount().amount());
+    }
+
+    private CatalogItemSummary resolveCatalogItemSummary(UUID catalogItemId) {
+        if (catalogItemId == null) {
+            return null;
+        }
+        return CatalogItemSummary.from(getCatalogItemUseCase.execute(catalogItemId));
     }
 }

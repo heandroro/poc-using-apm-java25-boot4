@@ -379,6 +379,62 @@ class HttpApiIntegrationTest {
         assertThat(((java.util.List<?>) persistedOrder.get("items"))).hasSize(1);
     }
 
+        @Test
+        void shouldCreateQuoteUsingCatalogItemDefaultsAndExposeCatalogReferenceInOrder() throws Exception {
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createCatalogItemResponse = postJson(
+            "/api/catalog-items",
+            Map.of(
+                "type", "PRODUCT",
+                "sku", "CAT-BANNER",
+                "name", "Banner 1x1",
+                "unit", "UNIT",
+                "basePrice", 90.00,
+                "productionLeadDays", 2),
+            basicAuthorization());
+        var catalogItemId = UUID.fromString(readBody(createCatalogItemResponse).get("id").toString());
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "catalogItemId", catalogItemId,
+                    "quantity", 2,
+                    "discountAmount", 10.00))),
+            basicAuthorization());
+
+        assertThat(createQuoteResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var quote = readBody(createQuoteResponse);
+        var quoteId = UUID.fromString(quote.get("id").toString());
+        var quoteItems = (java.util.List<Map<String, Object>>) quote.get("items");
+        assertThat(quoteItems).hasSize(1);
+        assertThat(quoteItems.getFirst().get("description")).isEqualTo("Banner 1x1");
+        assertThat(new BigDecimal(quoteItems.getFirst().get("unitPrice").toString())).isEqualByComparingTo("90.00");
+        assertThat(((Map<?, ?>) quoteItems.getFirst().get("catalogItem")).get("id").toString()).isEqualTo(catalogItemId.toString());
+
+        var sendResponse = postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+        assertThat(sendResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+
+        var approveResponse = postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+        assertThat(approveResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+
+        var convertResponse = postJson(
+            "/api/quotes/" + quoteId + "/convert-to-order",
+            Map.of("paymentTerms", "a vista"),
+            basicAuthorization());
+
+        assertThat(convertResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var order = readBody(convertResponse);
+        var orderItems = (java.util.List<Map<String, Object>>) order.get("items");
+        assertThat(orderItems).hasSize(1);
+        assertThat(orderItems.getFirst().get("description")).isEqualTo("Banner 1x1");
+        assertThat(((Map<?, ?>) orderItems.getFirst().get("catalogItem")).get("sku")).isEqualTo("CAT-BANNER");
+        }
+
     private HttpResponse<String> postJson(String path, Object body, String authorizationHeader) throws Exception {
         var builder = HttpRequest.newBuilder(baseUri(path))
                 .header("Content-Type", "application/json");

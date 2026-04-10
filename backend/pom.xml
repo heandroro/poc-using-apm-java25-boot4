@@ -12,7 +12,7 @@
 
     <groupId>br.com.suaempresa</groupId>
     <artifactId>grafica-backend</artifactId>
-    <version>0.1.1-SNAPSHOT</version>
+    <version>0.1.2-SNAPSHOT</version>
     <name>grafica-backend</name>
     <description>Backend Spring Boot 4 para gestao de grafica</description>
 

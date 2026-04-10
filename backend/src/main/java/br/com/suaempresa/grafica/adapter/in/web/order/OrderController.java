@@ -1,6 +1,8 @@
 package br.com.suaempresa.grafica.adapter.in.web.order;
 
+import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
+import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.order.model.OrderItem;
 import br.com.suaempresa.grafica.domain.order.model.OrderStatus;
@@ -19,14 +21,16 @@ import org.springframework.web.bind.annotation.RestController;
 public class OrderController {
 
     private final GetOrderUseCase getOrderUseCase;
+    private final GetCatalogItemUseCase getCatalogItemUseCase;
 
-    public OrderController(GetOrderUseCase getOrderUseCase) {
+    public OrderController(GetOrderUseCase getOrderUseCase, GetCatalogItemUseCase getCatalogItemUseCase) {
         this.getOrderUseCase = getOrderUseCase;
+        this.getCatalogItemUseCase = getCatalogItemUseCase;
     }
 
     @GetMapping("/{orderId}")
     OrderResponse getById(@PathVariable UUID orderId) {
-        return OrderResponse.from(getOrderUseCase.execute(orderId));
+        return toOrderResponse(getOrderUseCase.execute(orderId));
     }
 
     public record OrderResponse(
@@ -42,40 +46,68 @@ public class OrderController {
             OffsetDateTime updatedAt,
             List<OrderItemResponse> items) {
 
-        static OrderResponse from(Order order) {
-            return new OrderResponse(
-                    order.id(),
-                    order.customerId(),
-                    order.quoteId(),
-                    order.createdBy(),
-                    order.status(),
-                    order.dueDate(),
-                    order.paymentTerms(),
-                    order.totalAmount().amount(),
-                    order.createdAt(),
-                    order.updatedAt(),
-                    order.items().stream().map(OrderItemResponse::from).toList());
-        }
     }
 
     public record OrderItemResponse(
             UUID id,
             UUID catalogItemId,
+            CatalogItemSummary catalogItem,
             String description,
             int quantity,
             BigDecimal unitPrice,
             BigDecimal discountAmount,
             BigDecimal totalAmount) {
 
-        static OrderItemResponse from(OrderItem item) {
-            return new OrderItemResponse(
-                    item.id(),
-                    item.catalogItemId(),
-                    item.description(),
-                    item.quantity(),
-                    item.unitPrice().amount(),
-                    item.discountAmount().amount(),
-                    item.totalAmount().amount());
+    }
+
+    public record CatalogItemSummary(
+            UUID id,
+            String sku,
+            String name,
+            String unit,
+            BigDecimal basePrice) {
+
+        static CatalogItemSummary from(CatalogItem catalogItem) {
+            return new CatalogItemSummary(
+                    catalogItem.id(),
+                    catalogItem.sku(),
+                    catalogItem.name(),
+                    catalogItem.unit(),
+                    catalogItem.basePrice());
         }
+    }
+
+    private OrderResponse toOrderResponse(Order order) {
+        return new OrderResponse(
+                order.id(),
+                order.customerId(),
+                order.quoteId(),
+                order.createdBy(),
+                order.status(),
+                order.dueDate(),
+                order.paymentTerms(),
+                order.totalAmount().amount(),
+                order.createdAt(),
+                order.updatedAt(),
+                order.items().stream().map(this::toOrderItemResponse).toList());
+    }
+
+    private OrderItemResponse toOrderItemResponse(OrderItem item) {
+        return new OrderItemResponse(
+                item.id(),
+                item.catalogItemId(),
+                resolveCatalogItemSummary(item.catalogItemId()),
+                item.description(),
+                item.quantity(),
+                item.unitPrice().amount(),
+                item.discountAmount().amount(),
+                item.totalAmount().amount());
+    }
+
+    private CatalogItemSummary resolveCatalogItemSummary(UUID catalogItemId) {
+        if (catalogItemId == null) {
+            return null;
+        }
+        return CatalogItemSummary.from(getCatalogItemUseCase.execute(catalogItemId));
     }
 }

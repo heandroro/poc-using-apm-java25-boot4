@@ -142,9 +142,10 @@ public class ApplicationBeanConfiguration {
     @Bean
     CreateQuoteUseCase createQuoteUseCase(
             QuoteRepository quoteRepository,
+            CatalogItemRepository catalogItemRepository,
             CustomerRepository customerRepository,
             Clock clock) {
-        return new CreateQuoteUseCase(quoteRepository, customerRepository, clock);
+        return new CreateQuoteUseCase(quoteRepository, catalogItemRepository, customerRepository, clock);
     }
 
     @Bean
