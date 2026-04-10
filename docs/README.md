@@ -1,0 +1,58 @@
+# Projeto Grafica CRUD
+
+Documentacao inicial do projeto de gestao de grafica. Este diretorio organiza a visao de negocio, a arquitetura, os fluxos criticos, a API e as decisoes arquiteturais da V1.
+
+## Objetivo
+
+Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro de clientes, catalogo de produtos e servicos, orcamentos, pedidos, estoque de insumos, producao basica, contas a receber e usuarios.
+
+## Estrutura
+
+- [glossario.md](glossario.md)
+- [business/visao-geral.md](business/visao-geral.md)
+- [business/regras-de-negocio.md](business/regras-de-negocio.md)
+- [business/fluxo-operacional.md](business/fluxo-operacional.md)
+- [architecture/overview.md](architecture/overview.md)
+- [architecture/c4-context.md](architecture/c4-context.md)
+- [architecture/c4-container.md](architecture/c4-container.md)
+- [architecture/c4-component-backend.md](architecture/c4-component-backend.md)
+- [architecture/domain-map.md](architecture/domain-map.md)
+- [architecture/database-model.md](architecture/database-model.md)
+- [flows/pedido-do-inicio-ao-fim.md](flows/pedido-do-inicio-ao-fim.md)
+- [flows/converter-orcamento-em-pedido.md](flows/converter-orcamento-em-pedido.md)
+- [flows/registrar-producao-e-baixa-de-insumo.md](flows/registrar-producao-e-baixa-de-insumo.md)
+- [flows/registrar-recebimento.md](flows/registrar-recebimento.md)
+- [api/resources.md](api/resources.md)
+- [api/examples.md](api/examples.md)
+- [api/status-transitions.md](api/status-transitions.md)
+- [decisions/adr-001-postgresql-e-uuid.md](decisions/adr-001-postgresql-e-uuid.md)
+- [decisions/adr-002-hexagonal-architecture.md](decisions/adr-002-hexagonal-architecture.md)
+- [decisions/adr-003-pedido-basico-na-v1.md](decisions/adr-003-pedido-basico-na-v1.md)
+
+## Ordem de leitura recomendada
+
+1. [business/visao-geral.md](business/visao-geral.md)
+2. [business/regras-de-negocio.md](business/regras-de-negocio.md)
+3. [architecture/overview.md](architecture/overview.md)
+4. [architecture/database-model.md](architecture/database-model.md)
+5. [api/resources.md](api/resources.md)
+6. [flows/pedido-do-inicio-ao-fim.md](flows/pedido-do-inicio-ao-fim.md)
+
+## Escopo da V1
+
+- Clientes e enderecos
+- Catalogo de produtos e servicos
+- Orcamentos e conversao para pedido
+- Pedidos com itens basicos
+- Estoque de insumos
+- Producao basica
+- Contas a receber
+- Usuarios e perfis
+
+## Fora da V1
+
+- Multiempresa
+- Fiscal completo
+- Contas a pagar
+- Workflow de arte detalhado
+- Integracoes externas obrigatorias
