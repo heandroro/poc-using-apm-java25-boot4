@@ -1,8 +1,12 @@
 package br.com.suaempresa.grafica.adapter.in.web.catalog;
 
 import br.com.suaempresa.grafica.application.catalog.dto.CreateCatalogItemCommand;
+import br.com.suaempresa.grafica.application.catalog.dto.AddCatalogItemMaterialCommand;
+import br.com.suaempresa.grafica.application.catalog.dto.CatalogItemMaterialView;
+import br.com.suaempresa.grafica.application.catalog.usecase.AddCatalogItemMaterialUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.CreateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItemType;
@@ -31,14 +35,20 @@ public class CatalogItemController {
     private final CreateCatalogItemUseCase createCatalogItemUseCase;
     private final GetCatalogItemUseCase getCatalogItemUseCase;
     private final ListCatalogItemsUseCase listCatalogItemsUseCase;
+    private final AddCatalogItemMaterialUseCase addCatalogItemMaterialUseCase;
+    private final ListCatalogItemMaterialsUseCase listCatalogItemMaterialsUseCase;
 
     public CatalogItemController(
             CreateCatalogItemUseCase createCatalogItemUseCase,
             GetCatalogItemUseCase getCatalogItemUseCase,
-            ListCatalogItemsUseCase listCatalogItemsUseCase) {
+            ListCatalogItemsUseCase listCatalogItemsUseCase,
+            AddCatalogItemMaterialUseCase addCatalogItemMaterialUseCase,
+            ListCatalogItemMaterialsUseCase listCatalogItemMaterialsUseCase) {
         this.createCatalogItemUseCase = createCatalogItemUseCase;
         this.getCatalogItemUseCase = getCatalogItemUseCase;
         this.listCatalogItemsUseCase = listCatalogItemsUseCase;
+        this.addCatalogItemMaterialUseCase = addCatalogItemMaterialUseCase;
+        this.listCatalogItemMaterialsUseCase = listCatalogItemMaterialsUseCase;
     }
 
     @PostMapping
@@ -65,6 +75,25 @@ public class CatalogItemController {
         return CatalogItemResponse.from(getCatalogItemUseCase.execute(catalogItemId));
     }
 
+    @PostMapping("/{catalogItemId}/materials")
+    ResponseEntity<CatalogItemMaterialResponse> addMaterial(
+            @PathVariable UUID catalogItemId,
+            @Valid @RequestBody AddCatalogItemMaterialRequest request) {
+        var composition = addCatalogItemMaterialUseCase.execute(new AddCatalogItemMaterialCommand(
+                catalogItemId,
+                request.materialId(),
+                request.defaultQuantity()));
+        return ResponseEntity.created(URI.create("/api/catalog-items/" + catalogItemId + "/materials/" + composition.id()))
+                .body(CatalogItemMaterialResponse.from(composition));
+    }
+
+    @GetMapping("/{catalogItemId}/materials")
+    List<CatalogItemMaterialResponse> listMaterials(@PathVariable UUID catalogItemId) {
+        return listCatalogItemMaterialsUseCase.execute(catalogItemId).stream()
+                .map(CatalogItemMaterialResponse::from)
+                .toList();
+    }
+
     public record CreateCatalogItemRequest(
             @NotNull CatalogItemType type,
             String sku,
@@ -74,6 +103,11 @@ public class CatalogItemController {
             @NotNull @DecimalMin("0.00") BigDecimal basePrice,
             @PositiveOrZero int productionLeadDays) {
     }
+
+        public record AddCatalogItemMaterialRequest(
+            @NotNull UUID materialId,
+            @NotNull @DecimalMin("0.001") BigDecimal defaultQuantity) {
+        }
 
     public record CatalogItemResponse(
             UUID id,
@@ -101,6 +135,29 @@ public class CatalogItemController {
                     catalogItem.active(),
                     catalogItem.createdAt(),
                     catalogItem.updatedAt());
+        }
+    }
+
+    public record CatalogItemMaterialResponse(
+            UUID id,
+            UUID catalogItemId,
+            UUID materialId,
+            String materialSku,
+            String materialName,
+            String materialUnit,
+            BigDecimal defaultQuantity,
+            OffsetDateTime createdAt) {
+
+        static CatalogItemMaterialResponse from(CatalogItemMaterialView composition) {
+            return new CatalogItemMaterialResponse(
+                    composition.id(),
+                    composition.catalogItemId(),
+                    composition.materialId(),
+                    composition.materialSku(),
+                    composition.materialName(),
+                    composition.materialUnit(),
+                    composition.defaultQuantity(),
+                    composition.createdAt());
         }
     }
 }

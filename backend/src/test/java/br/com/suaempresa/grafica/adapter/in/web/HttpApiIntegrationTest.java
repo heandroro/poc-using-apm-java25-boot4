@@ -182,6 +182,54 @@ class HttpApiIntegrationTest {
         assertThat(new BigDecimal(persistedCatalogItem.get("basePrice").toString())).isEqualByComparingTo("1.75");
     }
 
+        @Test
+        void shouldAttachMaterialToCatalogItemAndListCompositionViaHttp() throws Exception {
+        insertSalesUser();
+
+        var createCatalogItemResponse = postJson(
+            "/api/catalog-items",
+            Map.of(
+                "type", "PRODUCT",
+                "sku", "FLYER-A5",
+                "name", "Flyer A5",
+                "unit", "UNIT",
+                "basePrice", 2.10,
+                "productionLeadDays", 3),
+            basicAuthorization());
+        var catalogItemId = UUID.fromString(readBody(createCatalogItemResponse).get("id").toString());
+
+        var createMaterialResponse = postJson(
+            "/api/materials",
+            Map.of(
+                "sku", "PAP-COUCHE-150",
+                "name", "Papel Couche 150g",
+                "unit", "SHEET",
+                "minimumStock", 50.000,
+                "averageCost", 0.35),
+            basicAuthorization());
+        var materialId = UUID.fromString(readBody(createMaterialResponse).get("id").toString());
+
+        var attachMaterialResponse = postJson(
+            "/api/catalog-items/" + catalogItemId + "/materials",
+            Map.of(
+                "materialId", materialId,
+                "defaultQuantity", 1.500),
+            basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+        assertThat(attachMaterialResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var composition = readBody(attachMaterialResponse);
+        assertThat(composition.get("materialName")).isEqualTo("Papel Couche 150g");
+
+        var listCompositionResponse = getJson(
+            "/api/catalog-items/" + catalogItemId + "/materials",
+            basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+        assertThat(listCompositionResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var compositions = readListBody(listCompositionResponse);
+        assertThat(compositions).hasSize(1);
+        assertThat(new BigDecimal(compositions.getFirst().get("defaultQuantity").toString())).isEqualByComparingTo("1.500");
+        }
+
     @Test
     void shouldRejectCatalogItemManagementForProductionProfile() throws Exception {
         insertProductionUser();

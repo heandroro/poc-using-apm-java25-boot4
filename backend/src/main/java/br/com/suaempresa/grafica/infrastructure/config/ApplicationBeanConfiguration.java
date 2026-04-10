@@ -1,7 +1,9 @@
 package br.com.suaempresa.grafica.infrastructure.config;
 
 import br.com.suaempresa.grafica.application.catalog.usecase.CreateCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.AddCatalogItemMaterialUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
@@ -20,6 +22,7 @@ import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
+import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemMaterialRepository;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
 import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
@@ -46,8 +49,32 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    AddCatalogItemMaterialUseCase addCatalogItemMaterialUseCase(
+            CatalogItemRepository catalogItemRepository,
+            MaterialRepository materialRepository,
+            CatalogItemMaterialRepository catalogItemMaterialRepository,
+            Clock clock) {
+        return new AddCatalogItemMaterialUseCase(
+                catalogItemRepository,
+                materialRepository,
+                catalogItemMaterialRepository,
+                clock);
+    }
+
+    @Bean
     GetCatalogItemUseCase getCatalogItemUseCase(CatalogItemRepository catalogItemRepository) {
         return new GetCatalogItemUseCase(catalogItemRepository);
+    }
+
+    @Bean
+    ListCatalogItemMaterialsUseCase listCatalogItemMaterialsUseCase(
+            CatalogItemRepository catalogItemRepository,
+            CatalogItemMaterialRepository catalogItemMaterialRepository,
+            MaterialRepository materialRepository) {
+        return new ListCatalogItemMaterialsUseCase(
+                catalogItemRepository,
+                catalogItemMaterialRepository,
+                materialRepository);
     }
 
     @Bean
