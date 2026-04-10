@@ -1,14 +1,17 @@
 package br.com.suaempresa.grafica.adapter.in.web.production;
 
 import br.com.suaempresa.grafica.application.production.dto.CreateProductionJobCommand;
+import br.com.suaempresa.grafica.application.production.dto.RegisterProductionProgressCommand;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.RegisterProductionProgressUseCase;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJob;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobItem;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobItemStatus;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobStatus;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.net.URI;
@@ -30,14 +33,17 @@ public class ProductionJobController {
     private final CreateProductionJobUseCase createProductionJobUseCase;
     private final GetProductionJobUseCase getProductionJobUseCase;
     private final ListProductionJobsUseCase listProductionJobsUseCase;
+    private final RegisterProductionProgressUseCase registerProductionProgressUseCase;
 
     public ProductionJobController(
             CreateProductionJobUseCase createProductionJobUseCase,
             GetProductionJobUseCase getProductionJobUseCase,
-            ListProductionJobsUseCase listProductionJobsUseCase) {
+            ListProductionJobsUseCase listProductionJobsUseCase,
+            RegisterProductionProgressUseCase registerProductionProgressUseCase) {
         this.createProductionJobUseCase = createProductionJobUseCase;
         this.getProductionJobUseCase = getProductionJobUseCase;
         this.listProductionJobsUseCase = listProductionJobsUseCase;
+        this.registerProductionProgressUseCase = registerProductionProgressUseCase;
     }
 
     @PostMapping
@@ -61,12 +67,29 @@ public class ProductionJobController {
         return ProductionJobResponse.from(getProductionJobUseCase.execute(productionJobId));
     }
 
+    @PostMapping("/{productionJobId}/progress")
+    ProductionJobResponse registerProgress(
+            @PathVariable UUID productionJobId,
+            @Valid @RequestBody RegisterProductionProgressRequest request) {
+        return ProductionJobResponse.from(registerProductionProgressUseCase.execute(new RegisterProductionProgressCommand(
+                productionJobId,
+                request.productionJobItemId(),
+                request.quantity(),
+                request.notes())));
+    }
+
     public record CreateProductionJobRequest(
             @NotNull UUID orderId,
             OffsetDateTime plannedStartAt,
             OffsetDateTime plannedEndAt,
             String notes) {
     }
+
+        public record RegisterProductionProgressRequest(
+            @NotNull UUID productionJobItemId,
+            @NotNull @DecimalMin("0.001") BigDecimal quantity,
+            String notes) {
+        }
 
     public record ProductionJobResponse(
             UUID id,

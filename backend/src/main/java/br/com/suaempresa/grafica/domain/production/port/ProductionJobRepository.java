@@ -14,4 +14,6 @@ public interface ProductionJobRepository {
     List<ProductionJob> findAll();
 
     ProductionJob save(ProductionJob productionJob);
+
+    ProductionJob update(ProductionJob productionJob);
 }

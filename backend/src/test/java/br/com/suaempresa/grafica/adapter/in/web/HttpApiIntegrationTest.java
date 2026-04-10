@@ -488,6 +488,104 @@ class HttpApiIntegrationTest {
         }
 
         @Test
+        void shouldRegisterProductionProgressAndConsumeMaterialStock() throws Exception {
+        insertProductionUser();
+
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createCatalogItemResponse = postJson(
+            "/api/catalog-items",
+            Map.of(
+                "type", "PRODUCT",
+                "sku", "PROD-ADESIVO",
+                "name", "Adesivo personalizado",
+                "unit", "UNIT",
+                "basePrice", 15.00,
+                "productionLeadDays", 1),
+            basicAuthorization());
+        var catalogItemId = UUID.fromString(readBody(createCatalogItemResponse).get("id").toString());
+
+        var createMaterialResponse = postJson(
+            "/api/materials",
+            Map.of(
+                "sku", "VINIL-BRANCO",
+                "name", "Vinil branco",
+                "unit", "SHEET",
+                "minimumStock", 5.000,
+                "averageCost", 2.50),
+            basicAuthorization());
+        var materialId = UUID.fromString(readBody(createMaterialResponse).get("id").toString());
+
+        postJson(
+            "/api/materials/" + materialId + "/movements",
+            Map.of(
+                "type", "IN",
+                "quantity", 20.000,
+                "unitCost", 2.50,
+                "notes", "Carga inicial"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        postJson(
+            "/api/catalog-items/" + catalogItemId + "/materials",
+            Map.of(
+                "materialId", materialId,
+                "defaultQuantity", 2.000),
+            basicAuthorization());
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "catalogItemId", catalogItemId,
+                    "quantity", 3,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+        postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+        postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+
+        var convertResponse = postJson(
+            "/api/quotes/" + quoteId + "/convert-to-order",
+            Map.of("paymentTerms", "pix"),
+            basicAuthorization());
+        var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
+
+        var createProductionJobResponse = postJson(
+            "/api/production-jobs",
+            Map.of("orderId", orderId),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        var productionJob = readBody(createProductionJobResponse);
+        var productionJobId = UUID.fromString(productionJob.get("id").toString());
+        var productionJobItemId = UUID.fromString(((java.util.List<Map<String, Object>>) productionJob.get("items")).getFirst().get("id").toString());
+
+        var progressResponse = postJson(
+            "/api/production-jobs/" + productionJobId + "/progress",
+            Map.of(
+                "productionJobItemId", productionJobItemId,
+                "quantity", 2.000,
+                "notes", "Primeiro apontamento"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        assertThat(progressResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var progressedJob = readBody(progressResponse);
+        assertThat(progressedJob.get("status")).isEqualTo("STARTED");
+        var progressedJobItem = ((java.util.List<Map<String, Object>>) progressedJob.get("items")).getFirst();
+        assertThat(progressedJobItem.get("status")).isEqualTo("IN_PROGRESS");
+        assertThat(new BigDecimal(progressedJobItem.get("quantityDone").toString())).isEqualByComparingTo("2.000");
+
+        var materialResponse = getJson(
+            "/api/materials/" + materialId,
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(materialResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var persistedMaterial = readBody(materialResponse);
+        assertThat(new BigDecimal(persistedMaterial.get("currentStock").toString())).isEqualByComparingTo("16.000");
+        }
+
+        @Test
         void shouldRejectProductionJobCreationForSalesProfile() throws Exception {
         insertSalesUser();
 

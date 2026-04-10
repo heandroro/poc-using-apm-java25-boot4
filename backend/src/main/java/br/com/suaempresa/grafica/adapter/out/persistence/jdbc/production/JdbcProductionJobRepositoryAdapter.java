@@ -107,6 +107,41 @@ public class JdbcProductionJobRepositoryAdapter implements ProductionJobReposito
         return findById(productionJob.id()).orElseThrow();
     }
 
+    @Override
+    @Transactional
+    public ProductionJob update(ProductionJob productionJob) {
+        jdbcTemplate.update(
+                """
+                update production_jobs
+                set status = ?, planned_start_at = ?, planned_end_at = ?, started_at = ?, finished_at = ?, notes = ?, updated_at = ?
+                where id = ?
+                """,
+                productionJob.status().name(),
+                productionJob.plannedStartAt(),
+                productionJob.plannedEndAt(),
+                productionJob.startedAt(),
+                productionJob.finishedAt(),
+                productionJob.notes(),
+                productionJob.updatedAt(),
+                productionJob.id());
+
+        for (var item : productionJob.items()) {
+            jdbcTemplate.update(
+                    """
+                    update production_job_items
+                    set status = ?, quantity_planned = ?, quantity_done = ?, notes = ?
+                    where id = ?
+                    """,
+                    item.status().name(),
+                    item.quantityPlanned(),
+                    item.quantityDone(),
+                    item.notes(),
+                    item.id());
+        }
+
+        return findById(productionJob.id()).orElseThrow();
+    }
+
     private List<ProductionJobItem> loadItems(UUID productionJobId) {
         return jdbcTemplate.query(
                 """

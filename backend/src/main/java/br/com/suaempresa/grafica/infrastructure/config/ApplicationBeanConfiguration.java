@@ -20,6 +20,7 @@ import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.RegisterProductionProgressUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
@@ -196,5 +197,20 @@ public class ApplicationBeanConfiguration {
     @Bean
     ListProductionJobsUseCase listProductionJobsUseCase(ProductionJobRepository productionJobRepository) {
         return new ListProductionJobsUseCase(productionJobRepository);
+    }
+
+    @Bean
+    RegisterProductionProgressUseCase registerProductionProgressUseCase(
+            ProductionJobRepository productionJobRepository,
+            OrderRepository orderRepository,
+            ListCatalogItemMaterialsUseCase listCatalogItemMaterialsUseCase,
+            RegisterInventoryMovementUseCase registerInventoryMovementUseCase,
+            Clock clock) {
+        return new RegisterProductionProgressUseCase(
+                productionJobRepository,
+                orderRepository,
+                listCatalogItemMaterialsUseCase,
+                registerInventoryMovementUseCase,
+                clock);
     }
 }

@@ -138,4 +138,49 @@ public final class ProductionJob {
     public List<ProductionJobItem> items() {
         return items;
     }
+
+    public ProductionJob registerProgress(
+            UUID productionJobItemId,
+            java.math.BigDecimal quantity,
+            String progressNotes,
+            OffsetDateTime now) {
+        Objects.requireNonNull(productionJobItemId, "productionJobItemId must not be null");
+        Objects.requireNonNull(now, "now must not be null");
+        if (status == ProductionJobStatus.FINISHED || status == ProductionJobStatus.CANCELLED) {
+            throw new IllegalStateException("production job cannot receive progress in current status");
+        }
+
+        var itemFound = false;
+        var updatedItems = new java.util.ArrayList<ProductionJobItem>(items.size());
+        for (var item : items) {
+            if (item.id().equals(productionJobItemId)) {
+                updatedItems.add(item.registerProgress(quantity, progressNotes));
+                itemFound = true;
+                continue;
+            }
+            updatedItems.add(item);
+        }
+
+        if (!itemFound) {
+            throw new IllegalArgumentException("production job item not found");
+        }
+
+        var allDone = updatedItems.stream().allMatch(item -> item.status() == ProductionJobItemStatus.DONE);
+        var newStatus = allDone ? ProductionJobStatus.FINISHED : ProductionJobStatus.STARTED;
+        var newStartedAt = startedAt == null ? now : startedAt;
+        var newFinishedAt = allDone ? now : null;
+
+        return new ProductionJob(
+                id,
+                orderId,
+                newStatus,
+                plannedStartAt,
+                plannedEndAt,
+                newStartedAt,
+                newFinishedAt,
+                notes,
+                createdAt,
+                now,
+                updatedItems);
+    }
 }
