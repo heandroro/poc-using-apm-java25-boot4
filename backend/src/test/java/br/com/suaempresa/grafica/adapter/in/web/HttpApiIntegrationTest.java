@@ -41,6 +41,8 @@ class HttpApiIntegrationTest {
     private static final UUID ADMIN_USER_ID = UUID.fromString("31f2ff93-6ea2-4714-897d-e2e5aa550001");
     private static final String ADMIN_EMAIL = "admin@grafica.local";
     private static final String ADMIN_PASSWORD = "admin123";
+    private static final String SALES_EMAIL = "sales@grafica.local";
+    private static final String SALES_PASSWORD = "sales123";
     private static final String FIXED_TIMESTAMP = "2026-04-10T20:00:00Z";
 
     @Container
@@ -103,6 +105,45 @@ class HttpApiIntegrationTest {
         var getResponse = getJson(createResponse.headers().firstValue(LOCATION).orElseThrow(), basicAuthorization());
         assertThat(getResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
         assertThat(readBody(getResponse).get("document")).isEqualTo("12345678000199");
+    }
+
+    @Test
+    void shouldListRolesAndManageUsersViaHttpWhenAuthenticatedAsAdmin() throws Exception {
+        var rolesResponse = getJson("/api/roles", basicAuthorization());
+        assertThat(rolesResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var roles = readListBody(rolesResponse);
+        assertThat(roles).hasSize(4);
+
+        var createUserResponse = postJson(
+                "/api/users",
+                Map.of(
+                        "name", "Atendente Comercial",
+                        "email", SALES_EMAIL,
+                        "password", SALES_PASSWORD,
+                        "roles", java.util.List.of("SALES")),
+                basicAuthorization());
+
+        assertThat(createUserResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var createdUser = readBody(createUserResponse);
+        assertThat(createdUser.get("email")).isEqualTo(SALES_EMAIL);
+
+        var listUsersResponse = getJson("/api/users", basicAuthorization());
+        assertThat(listUsersResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var users = readListBody(listUsersResponse);
+        assertThat(users).hasSize(2);
+
+        var getUserResponse = getJson(createUserResponse.headers().firstValue(LOCATION).orElseThrow(), basicAuthorization());
+        assertThat(getUserResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(getUserResponse).get("name")).isEqualTo("Atendente Comercial");
+    }
+
+    @Test
+    void shouldRejectUserManagementForSalesProfile() throws Exception {
+        insertSalesUser();
+
+        var response = getJson("/api/users", basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
     }
 
     @Test
@@ -208,6 +249,11 @@ class HttpApiIntegrationTest {
         });
     }
 
+    private java.util.List<Map<String, Object>> readListBody(HttpResponse<String> response) throws Exception {
+        return objectMapper.readValue(response.body(), new TypeReference<>() {
+        });
+    }
+
     private URI baseUri(String path) {
         return URI.create("http://localhost:" + port + path);
     }
@@ -220,8 +266,35 @@ class HttpApiIntegrationTest {
     }
 
     private String basicAuthorization() {
-        var token = ADMIN_EMAIL + ":" + ADMIN_PASSWORD;
+        return basicAuthorization(ADMIN_EMAIL, ADMIN_PASSWORD);
+    }
+
+    private String basicAuthorization(String email, String password) {
+        var token = email + ":" + password;
         return BASIC_PREFIX + Base64.getEncoder().encodeToString(token.getBytes(StandardCharsets.UTF_8));
+    }
+
+    private void insertSalesUser() {
+        var salesUserId = UUID.randomUUID();
+        jdbcTemplate.update(
+                """
+                insert into users (id, name, email, password_hash, active, created_at, updated_at)
+                values (?, ?, ?, ?, ?, ?, ?)
+                """,
+                salesUserId,
+                "Vendedor",
+                SALES_EMAIL,
+                "{noop}" + SALES_PASSWORD,
+                true,
+                OffsetDateTime.parse(FIXED_TIMESTAMP),
+                OffsetDateTime.parse(FIXED_TIMESTAMP));
+        jdbcTemplate.update(
+                """
+                insert into user_roles (user_id, role_id)
+                values (?, ?)
+                """,
+                salesUserId,
+                UUID.fromString("a3b66535-3b0a-4c0d-88dc-3a9e1c1b2222"));
     }
 
     private void insertCustomer(UUID customerId) {
