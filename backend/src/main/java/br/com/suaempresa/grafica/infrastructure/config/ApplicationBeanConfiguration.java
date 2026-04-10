@@ -6,6 +6,10 @@ import br.com.suaempresa.grafica.application.identity.usecase.CreateUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.GetUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.ListRolesUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.ListUsersUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.CreateMaterialUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.GetMaterialUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialsUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.RegisterInventoryMovementUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
@@ -15,6 +19,8 @@ import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
 import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
+import br.com.suaempresa.grafica.domain.inventory.port.InventoryMovementRepository;
+import br.com.suaempresa.grafica.domain.inventory.port.MaterialRepository;
 import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import java.time.Clock;
@@ -62,6 +68,29 @@ public class ApplicationBeanConfiguration {
     @Bean
     ListRolesUseCase listRolesUseCase(RoleRepository roleRepository) {
         return new ListRolesUseCase(roleRepository);
+    }
+
+    @Bean
+    CreateMaterialUseCase createMaterialUseCase(MaterialRepository materialRepository, Clock clock) {
+        return new CreateMaterialUseCase(materialRepository, clock);
+    }
+
+    @Bean
+    GetMaterialUseCase getMaterialUseCase(MaterialRepository materialRepository) {
+        return new GetMaterialUseCase(materialRepository);
+    }
+
+    @Bean
+    ListMaterialsUseCase listMaterialsUseCase(MaterialRepository materialRepository) {
+        return new ListMaterialsUseCase(materialRepository);
+    }
+
+    @Bean
+    RegisterInventoryMovementUseCase registerInventoryMovementUseCase(
+            MaterialRepository materialRepository,
+            InventoryMovementRepository inventoryMovementRepository,
+            Clock clock) {
+        return new RegisterInventoryMovementUseCase(materialRepository, inventoryMovementRepository, clock);
     }
 
     @Bean

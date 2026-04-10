@@ -43,6 +43,8 @@ class HttpApiIntegrationTest {
     private static final String ADMIN_PASSWORD = "admin123";
     private static final String SALES_EMAIL = "sales@grafica.local";
     private static final String SALES_PASSWORD = "sales123";
+    private static final String PRODUCTION_EMAIL = "production@grafica.local";
+    private static final String PRODUCTION_PASSWORD = "production123";
     private static final String FIXED_TIMESTAMP = "2026-04-10T20:00:00Z";
 
     @Container
@@ -142,6 +144,59 @@ class HttpApiIntegrationTest {
         insertSalesUser();
 
         var response = getJson("/api/users", basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    void shouldCreateMaterialAndRegisterInventoryMovementViaHttp() throws Exception {
+        insertProductionUser();
+
+        var createMaterialResponse = postJson(
+            "/api/materials",
+            Map.of(
+                "sku", "PAP-A4-75",
+                "name", "Papel A4 75g",
+                "unit", "SHEET",
+                "minimumStock", 100.000,
+                "averageCost", 0.10),
+            basicAuthorization());
+
+        assertThat(createMaterialResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var material = readBody(createMaterialResponse);
+        var materialId = UUID.fromString(material.get("id").toString());
+        assertThat(new BigDecimal(material.get("currentStock").toString())).isEqualByComparingTo("0.000");
+
+        var movementResponse = postJson(
+            "/api/materials/" + materialId + "/movements",
+            Map.of(
+                "type", "IN",
+                "quantity", 250.000,
+                "unitCost", 0.12,
+                "notes", "Entrada inicial"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        assertThat(movementResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var persistedMaterialResponse = getJson("/api/materials/" + materialId, basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(persistedMaterialResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var persistedMaterial = readBody(persistedMaterialResponse);
+        assertThat(new BigDecimal(persistedMaterial.get("currentStock").toString())).isEqualByComparingTo("250.000");
+        assertThat(new BigDecimal(persistedMaterial.get("averageCost").toString())).isEqualByComparingTo("0.12");
+    }
+
+    @Test
+    void shouldRejectMaterialManagementForSalesProfile() throws Exception {
+        insertSalesUser();
+
+        var response = postJson(
+            "/api/materials",
+            Map.of(
+                "sku", "PAP-RECUSADO",
+                "name", "Material bloqueado",
+                "unit", "SHEET",
+                "minimumStock", 10.000,
+                "averageCost", 0.20),
+            basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
 
         assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
     }
@@ -296,6 +351,29 @@ class HttpApiIntegrationTest {
                 salesUserId,
                 UUID.fromString("a3b66535-3b0a-4c0d-88dc-3a9e1c1b2222"));
     }
+
+            private void insertProductionUser() {
+            var productionUserId = UUID.randomUUID();
+            jdbcTemplate.update(
+                """
+                insert into users (id, name, email, password_hash, active, created_at, updated_at)
+                values (?, ?, ?, ?, ?, ?, ?)
+                """,
+                productionUserId,
+                "Operador de Producao",
+                PRODUCTION_EMAIL,
+                "{noop}" + PRODUCTION_PASSWORD,
+                true,
+                OffsetDateTime.parse(FIXED_TIMESTAMP),
+                OffsetDateTime.parse(FIXED_TIMESTAMP));
+            jdbcTemplate.update(
+                """
+                insert into user_roles (user_id, role_id)
+                values (?, ?)
+                """,
+                productionUserId,
+                UUID.fromString("76d0d8aa-8f67-4bcf-b68f-bfe05a613333"));
+            }
 
     private void insertCustomer(UUID customerId) {
         jdbcTemplate.update(
