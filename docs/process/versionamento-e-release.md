@@ -56,9 +56,10 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.0.1`: base documental inicial do projeto
 - `v0.0.2`: etapa reservada para continuidade planejada com fluxo de versionamento formalizado
 - `v0.0.3`: dominio inicial e casos de uso base para customer, quote e order
+- `v0.0.4`: persistencia JPA inicial e validacao com PostgreSQL real via Testcontainers
 
 ## Proximas etapas sugeridas
 
-1. `v0.0.4`: adicionar adapters JPA para customer, quote e order.
-2. `v0.0.5`: expor endpoints REST reais para customer e quote.
-3. `v0.0.6`: validar persistencia e migrations com testes de integracao.
+1. `v0.0.5`: expor endpoints REST reais para customer e quote.
+2. `v0.0.6`: adicionar adapters JPA para itens restantes e consolidar servicos de aplicacao.
+3. `v0.0.7`: ampliar testes de integracao para fluxos HTTP e persistencia completa.

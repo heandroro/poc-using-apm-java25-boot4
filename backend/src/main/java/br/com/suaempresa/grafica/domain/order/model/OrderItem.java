@@ -44,6 +44,30 @@ public final class OrderItem {
                 quoteItem.discountAmount());
     }
 
+    public UUID id() {
+        return id;
+    }
+
+    public UUID catalogItemId() {
+        return catalogItemId;
+    }
+
+    public String description() {
+        return description;
+    }
+
+    public int quantity() {
+        return quantity;
+    }
+
+    public Money unitPrice() {
+        return unitPrice;
+    }
+
+    public Money discountAmount() {
+        return discountAmount;
+    }
+
     public Money totalAmount() {
         return new Money(unitPrice.amount().multiply(java.math.BigDecimal.valueOf(quantity)))
                 .subtract(discountAmount);

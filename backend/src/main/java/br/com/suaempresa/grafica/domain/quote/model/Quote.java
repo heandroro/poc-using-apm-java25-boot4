@@ -10,14 +10,23 @@ public final class Quote {
 
     private final UUID id;
     private final UUID customerId;
+    private final UUID createdBy;
     private QuoteStatus status;
     private final List<QuoteItem> items;
     private final OffsetDateTime createdAt;
     private OffsetDateTime updatedAt;
 
-    public Quote(UUID id, UUID customerId, QuoteStatus status, List<QuoteItem> items, OffsetDateTime createdAt, OffsetDateTime updatedAt) {
+    public Quote(
+            UUID id,
+            UUID customerId,
+            UUID createdBy,
+            QuoteStatus status,
+            List<QuoteItem> items,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.customerId = Objects.requireNonNull(customerId, "customerId must not be null");
+        this.createdBy = Objects.requireNonNull(createdBy, "createdBy must not be null");
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.items = List.copyOf(items);
         this.createdAt = Objects.requireNonNull(createdAt, "createdAt must not be null");
@@ -50,6 +59,10 @@ public final class Quote {
 
     public QuoteStatus status() {
         return status;
+    }
+
+    public UUID createdBy() {
+        return createdBy;
     }
 
     public List<QuoteItem> items() {

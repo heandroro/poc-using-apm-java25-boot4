@@ -68,7 +68,7 @@ class ConvertQuoteToOrderUseCaseTest {
     private Quote approvedQuote(UUID quoteId) {
         var now = OffsetDateTime.now(fixedClock());
         var item = new QuoteItem(UUID.randomUUID(), UUID.randomUUID(), "Cartao de visita", 10, Money.of("10.00"), Money.zero());
-        return new Quote(quoteId, UUID.randomUUID(), QuoteStatus.APPROVED, List.of(item), now, now);
+        return new Quote(quoteId, UUID.randomUUID(), UUID.randomUUID(), QuoteStatus.APPROVED, List.of(item), now, now);
     }
 
     private Order anyOrder() {

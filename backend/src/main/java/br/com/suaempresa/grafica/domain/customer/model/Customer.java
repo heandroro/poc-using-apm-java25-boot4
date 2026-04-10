@@ -46,6 +46,18 @@ public final class Customer {
         return new Customer(id, type, name, tradeName, documentNumber, true, now, now);
     }
 
+    public static Customer restore(
+            UUID id,
+            CustomerType type,
+            String name,
+            String tradeName,
+            DocumentNumber documentNumber,
+            boolean active,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
+        return new Customer(id, type, name, tradeName, documentNumber, active, createdAt, updatedAt);
+    }
+
     public void deactivate(OffsetDateTime now) {
         if (!active) {
             throw new IllegalStateException("customer is already inactive");

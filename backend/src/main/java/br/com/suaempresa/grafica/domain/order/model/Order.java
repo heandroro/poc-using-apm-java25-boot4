@@ -14,6 +14,7 @@ public final class Order {
     private final UUID id;
     private final UUID customerId;
     private final UUID quoteId;
+    private final UUID createdBy;
     private OrderStatus status;
     private final LocalDate dueDate;
     private final String paymentTerms;
@@ -25,6 +26,7 @@ public final class Order {
             UUID id,
             UUID customerId,
             UUID quoteId,
+            UUID createdBy,
             OrderStatus status,
             LocalDate dueDate,
             String paymentTerms,
@@ -34,6 +36,7 @@ public final class Order {
         this.id = Objects.requireNonNull(id, "id must not be null");
         this.customerId = Objects.requireNonNull(customerId, "customerId must not be null");
         this.quoteId = quoteId;
+        this.createdBy = Objects.requireNonNull(createdBy, "createdBy must not be null");
         this.status = Objects.requireNonNull(status, "status must not be null");
         this.dueDate = dueDate;
         this.paymentTerms = paymentTerms;
@@ -49,7 +52,31 @@ public final class Order {
         var items = quote.items().stream()
                 .map(OrderItem::fromQuoteItem)
                 .toList();
-        return new Order(UUID.randomUUID(), quote.customerId(), quote.id(), OrderStatus.DRAFT, dueDate, paymentTerms, items, now, now);
+        return new Order(
+            UUID.randomUUID(),
+            quote.customerId(),
+            quote.id(),
+            quote.createdBy(),
+            OrderStatus.DRAFT,
+            dueDate,
+            paymentTerms,
+            items,
+            now,
+            now);
+    }
+
+    public static Order restore(
+            UUID id,
+            UUID customerId,
+            UUID quoteId,
+            UUID createdBy,
+            OrderStatus status,
+            LocalDate dueDate,
+            String paymentTerms,
+            List<OrderItem> items,
+            OffsetDateTime createdAt,
+            OffsetDateTime updatedAt) {
+        return new Order(id, customerId, quoteId, createdBy, status, dueDate, paymentTerms, items, createdAt, updatedAt);
     }
 
     public void approve(OffsetDateTime now) {
@@ -64,8 +91,16 @@ public final class Order {
         return quoteId;
     }
 
+    public UUID id() {
+        return id;
+    }
+
     public UUID customerId() {
         return customerId;
+    }
+
+    public UUID createdBy() {
+        return createdBy;
     }
 
     public OrderStatus status() {
@@ -74,6 +109,22 @@ public final class Order {
 
     public List<OrderItem> items() {
         return items;
+    }
+
+    public LocalDate dueDate() {
+        return dueDate;
+    }
+
+    public String paymentTerms() {
+        return paymentTerms;
+    }
+
+    public OffsetDateTime createdAt() {
+        return createdAt;
+    }
+
+    public OffsetDateTime updatedAt() {
+        return updatedAt;
     }
 
     public Money totalAmount() {
