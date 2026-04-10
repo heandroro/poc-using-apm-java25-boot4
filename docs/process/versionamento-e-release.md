@@ -55,9 +55,10 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 
 - `v0.0.1`: base documental inicial do projeto
 - `v0.0.2`: etapa reservada para continuidade planejada com fluxo de versionamento formalizado
+- `v0.0.3`: dominio inicial e casos de uso base para customer, quote e order
 
 ## Proximas etapas sugeridas
 
-1. `v0.0.2`: gerar schema SQL inicial e migrations Flyway.
-2. `v0.0.3`: criar esqueleto do backend Spring Boot 4 em arquitetura hexagonal.
-3. `v0.0.4`: implementar os primeiros modulos de `customer`, `quote` e `order` com testes.
+1. `v0.0.4`: adicionar adapters JPA para customer, quote e order.
+2. `v0.0.5`: expor endpoints REST reais para customer e quote.
+3. `v0.0.6`: validar persistencia e migrations com testes de integracao.
