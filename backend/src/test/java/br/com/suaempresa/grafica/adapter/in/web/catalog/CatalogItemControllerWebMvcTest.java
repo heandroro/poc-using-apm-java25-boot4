@@ -11,11 +11,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.suaempresa.grafica.adapter.in.web.ApiExceptionHandler;
 import br.com.suaempresa.grafica.application.catalog.usecase.ActivateCatalogItemUseCase;
-import br.com.suaempresa.grafica.application.catalog.usecase.AddCatalogItemMaterialUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.CreateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.DeactivateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
-import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.UpdateCatalogItemUseCase;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
@@ -59,12 +57,6 @@ class CatalogItemControllerWebMvcTest {
     @Mock
     private DeactivateCatalogItemUseCase deactivateCatalogItemUseCase;
 
-    @Mock
-    private AddCatalogItemMaterialUseCase addCatalogItemMaterialUseCase;
-
-    @Mock
-    private ListCatalogItemMaterialsUseCase listCatalogItemMaterialsUseCase;
-
     @BeforeEach
     void setUp() {
         var validator = new LocalValidatorFactoryBean();
@@ -76,9 +68,7 @@ class CatalogItemControllerWebMvcTest {
                         listCatalogItemsUseCase,
                         updateCatalogItemUseCase,
                         activateCatalogItemUseCase,
-                        deactivateCatalogItemUseCase,
-                        addCatalogItemMaterialUseCase,
-                        listCatalogItemMaterialsUseCase))
+                        deactivateCatalogItemUseCase))
                 .setControllerAdvice(new ApiExceptionHandler())
                 .setValidator(validator)
                 .build();

@@ -9,14 +9,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.suaempresa.grafica.adapter.in.web.ApiExceptionHandler;
 import br.com.suaempresa.grafica.application.customer.usecase.ActivateCustomerUseCase;
-import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.DeactivateCustomerUseCase;
-import br.com.suaempresa.grafica.application.customer.usecase.DeleteCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
-import br.com.suaempresa.grafica.application.customer.usecase.ListCustomerAddressesUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.ListCustomersUseCase;
-import br.com.suaempresa.grafica.application.customer.usecase.UpdateCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.UpdateCustomerUseCase;
 import br.com.suaempresa.grafica.domain.customer.model.Customer;
 import br.com.suaempresa.grafica.domain.customer.model.CustomerType;
@@ -59,18 +55,6 @@ class CustomerControllerWebMvcTest {
         @Mock
     private DeactivateCustomerUseCase deactivateCustomerUseCase;
 
-        @Mock
-    private CreateCustomerAddressUseCase createCustomerAddressUseCase;
-
-        @Mock
-    private UpdateCustomerAddressUseCase updateCustomerAddressUseCase;
-
-        @Mock
-    private DeleteCustomerAddressUseCase deleteCustomerAddressUseCase;
-
-        @Mock
-    private ListCustomerAddressesUseCase listCustomerAddressesUseCase;
-
         @BeforeEach
         void setUp() {
                 var validator = new LocalValidatorFactoryBean();
@@ -82,11 +66,7 @@ class CustomerControllerWebMvcTest {
                                                 listCustomersUseCase,
                                                 updateCustomerUseCase,
                                                 activateCustomerUseCase,
-                                                deactivateCustomerUseCase,
-                                                createCustomerAddressUseCase,
-                                                updateCustomerAddressUseCase,
-                                                deleteCustomerAddressUseCase,
-                                                listCustomerAddressesUseCase))
+                                                deactivateCustomerUseCase))
                                 .setControllerAdvice(new ApiExceptionHandler())
                                 .setValidator(validator)
                                 .build();

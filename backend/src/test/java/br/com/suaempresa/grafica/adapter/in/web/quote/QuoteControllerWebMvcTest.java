@@ -9,14 +9,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import br.com.suaempresa.grafica.adapter.in.web.ApiExceptionHandler;
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
-import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
-import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
-import br.com.suaempresa.grafica.application.quote.usecase.ExpireQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ListQuotesUseCase;
-import br.com.suaempresa.grafica.application.quote.usecase.RejectQuoteUseCase;
-import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.UpdateQuoteUseCase;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItemType;
@@ -58,22 +53,7 @@ class QuoteControllerWebMvcTest {
     private GetCatalogItemUseCase getCatalogItemUseCase;
 
     @Mock
-    private SendQuoteUseCase sendQuoteUseCase;
-
-    @Mock
-    private ApproveQuoteUseCase approveQuoteUseCase;
-
-    @Mock
-    private ExpireQuoteUseCase expireQuoteUseCase;
-
-    @Mock
-    private RejectQuoteUseCase rejectQuoteUseCase;
-
-    @Mock
     private UpdateQuoteUseCase updateQuoteUseCase;
-
-    @Mock
-    private ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase;
 
     @BeforeEach
     void setUp() {
@@ -85,12 +65,7 @@ class QuoteControllerWebMvcTest {
                         getQuoteUseCase,
                         listQuotesUseCase,
                         getCatalogItemUseCase,
-                        sendQuoteUseCase,
-                        approveQuoteUseCase,
-                        expireQuoteUseCase,
-                        rejectQuoteUseCase,
-                        updateQuoteUseCase,
-                        convertQuoteToOrderUseCase))
+                        updateQuoteUseCase))
                 .setControllerAdvice(new ApiExceptionHandler())
                 .setValidator(validator)
                 .build();

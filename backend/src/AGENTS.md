@@ -52,6 +52,8 @@
 ## Testing
 
 - JUnit 6 + Mockito 5 + AssertJ for unit tests
+- Use `MockMvc` for servlet controller tests
+- In MockMvc controller tests, include the global `@RestControllerAdvice` explicitly in the setup so `ProblemDetail` and error mapping are exercised
 - Testcontainers + WireMock for integration tests
 - ArchUnit for architecture validation
 - JaCoCo coverage ≥ 80%
