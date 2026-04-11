@@ -1,6 +1,6 @@
 # Projeto Grafica CRUD
 
-Documentacao inicial do projeto de gestao de grafica. Este diretorio organiza a visao de negocio, a arquitetura, os fluxos criticos, a API e as decisoes arquiteturais da V1.
+Documentacao da V1 do projeto de gestao de grafica. Este diretorio organiza a visao de negocio, a arquitetura, os fluxos criticos, a API implementada e as decisoes arquiteturais da solucao.
 
 ## Objetivo
 
@@ -42,13 +42,13 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 
 ## Escopo da V1
 
-- Clientes e enderecos
-- Catalogo de produtos e servicos
+- Clientes
+- Catalogo de produtos e servicos com composicao por insumos
 - Orcamentos e conversao para pedido
-- Pedidos com itens basicos
-- Estoque de insumos
-- Producao basica
-- Contas a receber
+- Consulta de pedidos originados de orcamentos
+- Estoque de insumos e movimentacoes
+- Producao basica com apontamento e consumo automatico de materiais
+- Contas a receber com registro de pagamento parcial e total
 - Usuarios e perfis
 
 ## Fora da V1

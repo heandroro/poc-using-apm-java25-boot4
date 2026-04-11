@@ -5,25 +5,16 @@
 - `DRAFT -> SENT`
 - `SENT -> APPROVED`
 - `SENT -> REJECTED`
-- `SENT -> EXPIRED`
 
 ## Orders
 
-- `DRAFT -> APPROVED`
-- `APPROVED -> IN_PRODUCTION`
-- `IN_PRODUCTION -> READY`
-- `READY -> DELIVERED`
-- `DRAFT -> CANCELLED`
-- `APPROVED -> CANCELLED`
+- Na V1 implementada, pedidos nascem em `DRAFT` quando um orcamento aprovado e convertido.
+- Transicoes adicionais de pedido permanecem previstas para evolucao futura do dominio.
 
 ## Production Jobs
 
-- `PENDING -> STARTED`
-- `STARTED -> PAUSED`
-- `PAUSED -> STARTED`
-- `STARTED -> FINISHED`
-- `PENDING -> CANCELLED`
-- `STARTED -> CANCELLED`
+- `PENDING -> STARTED` quando o primeiro apontamento e registrado
+- `STARTED -> FINISHED` quando todos os itens do job atingem a quantidade planejada
 
 ## Receivables
 
@@ -39,3 +30,4 @@
 - As transicoes devem ser validadas no dominio.
 - Controllers nao devem conter a maquina de estados.
 - Mudancas de estado relevantes devem gerar eventos de auditoria futuramente.
+- Estados adicionais ainda nao expostos na API ficam documentados apenas como reserva de evolucao do dominio.

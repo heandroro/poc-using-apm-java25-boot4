@@ -18,18 +18,14 @@
 - `PUT /api/customers/{id}`
 - `PATCH /api/customers/{id}/activate`
 - `PATCH /api/customers/{id}/deactivate`
-- `POST /api/customers/{id}/addresses`
-- `PUT /api/customers/{id}/addresses/{addressId}`
-- `DELETE /api/customers/{id}/addresses/{addressId}`
 
 ### Catalog Items
 
 - `POST /api/catalog-items`
 - `GET /api/catalog-items`
 - `GET /api/catalog-items/{id}`
-- `PUT /api/catalog-items/{id}`
-- `PATCH /api/catalog-items/{id}/activate`
-- `PATCH /api/catalog-items/{id}/deactivate`
+- `POST /api/catalog-items/{id}/materials`
+- `GET /api/catalog-items/{id}/materials`
 
 ### Materials
 
@@ -53,23 +49,16 @@
 
 ### Orders
 
-- `POST /api/orders`
-- `GET /api/orders`
 - `GET /api/orders/{id}`
-- `PUT /api/orders/{id}`
-- `PATCH /api/orders/{id}/approve`
-- `PATCH /api/orders/{id}/cancel`
-- `PATCH /api/orders/{id}/mark-ready`
-- `PATCH /api/orders/{id}/deliver`
+
+Observacao: na V1 o pedido e originado pela conversao de um orcamento aprovado via `POST /api/quotes/{id}/convert-to-order`.
 
 ### Production Jobs
 
 - `POST /api/production-jobs`
 - `GET /api/production-jobs`
 - `GET /api/production-jobs/{id}`
-- `PATCH /api/production-jobs/{id}/start`
-- `PATCH /api/production-jobs/{id}/pause`
-- `PATCH /api/production-jobs/{id}/finish`
+- `POST /api/production-jobs/{id}/progress`
 
 ### Receivables
 

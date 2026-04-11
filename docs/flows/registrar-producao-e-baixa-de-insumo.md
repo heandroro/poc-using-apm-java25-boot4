@@ -6,20 +6,20 @@ Diagrama de sequencia do fluxo operacional entre producao e estoque.
 sequenceDiagram
     actor Operador
     participant ProdController as ProductionController
-    participant ProdUseCase as StartOrFinishProductionUseCase
+    participant ProdUseCase as RegisterProductionProgressUseCase
     participant ProdRepo as ProductionJobRepository
     participant InvUseCase as RegisterInventoryMovementUseCase
     participant MaterialRepo as MaterialRepository
 
-    Operador->>ProdController: PATCH /api/production-jobs/{id}/finish
-    ProdController->>ProdUseCase: finish(jobId, payload)
+    Operador->>ProdController: POST /api/production-jobs/{id}/progress
+    ProdController->>ProdUseCase: registerProgress(jobId, payload)
     ProdUseCase->>ProdRepo: findById(jobId)
     ProdRepo-->>ProdUseCase: ProductionJob
     ProdUseCase->>InvUseCase: registerConsumption(jobId, consumedMaterials)
     InvUseCase->>MaterialRepo: lockAndLoad(materialIds)
     MaterialRepo-->>InvUseCase: materials
     InvUseCase->>MaterialRepo: saveMovementsAndBalances()
-    ProdUseCase->>ProdRepo: save(finished job)
+    ProdUseCase->>ProdRepo: save(updated job)
     ProdRepo-->>ProdUseCase: persisted job
     ProdUseCase-->>ProdController: production response
     ProdController-->>Operador: 200 OK
@@ -27,4 +27,4 @@ sequenceDiagram
 
 ## Regra central
 
-A finalizacao de producao pode disparar baixa de insumo vinculada ao job, preservando referencia para auditoria posterior.
+Cada apontamento de producao pode disparar baixa de insumo vinculada ao job, preservando referencia para auditoria posterior. Quando todos os itens planejados forem concluidos, o job passa automaticamente para `FINISHED`.

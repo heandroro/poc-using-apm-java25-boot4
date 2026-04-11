@@ -91,9 +91,10 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.1.4`: apontamento de producao com consumo automatico de material e baixa de estoque
 - `v0.1.5`: receivables com geracao inicial por pedido e registro de pagamento
 - `v0.1.6`: operacoes faltantes de customers, materials, users e quotes previstas na V1 documentada
+- `v0.1.7`: consolidacao dos testes ponta a ponta e revisao da documentacao final da V1
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.1.7`: consolidar testes de integracao dos fluxos ponta a ponta e revisar documentacao final da V1.
+Roadmap inicial concluido na `v0.1.7`.
 
-Enquanto nao houver bloqueio, a finalizacao de cada uma dessas versoes deve disparar automaticamente a abertura e execucao da etapa seguinte.
+Enquanto nao houver novo escopo definido, a V1 fica encerrada com a `v0.1.7` como base validada mais recente.

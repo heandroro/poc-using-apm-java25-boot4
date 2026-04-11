@@ -869,6 +869,172 @@ class HttpApiIntegrationTest {
     }
 
     @Test
+    void shouldExecuteEndToEndCommercialProductionAndFinanceFlowViaHttp() throws Exception {
+    insertProductionUser();
+    insertFinanceUser();
+
+    var createCustomerResponse = postJson(
+        "/api/customers",
+        Map.of(
+            "type", "COMPANY",
+            "name", "Cliente Fluxo Completo",
+            "tradeName", "Fluxo Completo",
+            "document", "55667788000199"),
+        basicAuthorization());
+    assertThat(createCustomerResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var customerId = UUID.fromString(readBody(createCustomerResponse).get("id").toString());
+
+    var createCatalogItemResponse = postJson(
+        "/api/catalog-items",
+        Map.of(
+            "type", "PRODUCT",
+            "sku", "KIT-FLUXO",
+            "name", "Kit Fluxo Completo",
+            "description", "Produto para validacao ponta a ponta",
+            "unit", "UNIT",
+            "basePrice", 120.00,
+            "productionLeadDays", 2),
+        basicAuthorization());
+    assertThat(createCatalogItemResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var catalogItemId = UUID.fromString(readBody(createCatalogItemResponse).get("id").toString());
+
+    var createMaterialResponse = postJson(
+        "/api/materials",
+        Map.of(
+            "sku", "MAT-FLUXO",
+            "name", "Material Fluxo Completo",
+            "unit", "SHEET",
+            "minimumStock", 5.000,
+            "averageCost", 3.50),
+        basicAuthorization());
+    assertThat(createMaterialResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var materialId = UUID.fromString(readBody(createMaterialResponse).get("id").toString());
+
+    var stockEntryResponse = postJson(
+        "/api/materials/" + materialId + "/movements",
+        Map.of(
+            "type", "IN",
+            "quantity", 20.000,
+            "unitCost", 3.50,
+            "notes", "Estoque inicial do fluxo"),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(stockEntryResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+
+    var attachMaterialResponse = postJson(
+        "/api/catalog-items/" + catalogItemId + "/materials",
+        Map.of(
+            "materialId", materialId,
+            "defaultQuantity", 2.000),
+        basicAuthorization());
+    assertThat(attachMaterialResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+
+    var createQuoteResponse = postJson(
+        "/api/quotes",
+        Map.of(
+            "customerId", customerId,
+            "createdBy", ADMIN_USER_ID,
+            "items", java.util.List.of(Map.of(
+                "catalogItemId", catalogItemId,
+                "quantity", 3,
+                "discountAmount", 0.00))),
+        basicAuthorization());
+    assertThat(createQuoteResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+    var sendResponse = postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+    assertThat(sendResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(sendResponse).get("status")).isEqualTo("SENT");
+
+    var approveResponse = postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+    assertThat(approveResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(approveResponse).get("status")).isEqualTo("APPROVED");
+
+    var convertResponse = postJson(
+        "/api/quotes/" + quoteId + "/convert-to-order",
+        Map.of(
+            "dueDate", "2026-04-30",
+            "paymentTerms", "30 dias"),
+        basicAuthorization());
+    assertThat(convertResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
+
+    var orderResponse = getJson("/api/orders/" + orderId, basicAuthorization());
+    assertThat(orderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var persistedOrder = readBody(orderResponse);
+    assertThat(persistedOrder.get("quoteId").toString()).isEqualTo(quoteId.toString());
+    assertThat(persistedOrder.get("status")).isEqualTo("DRAFT");
+
+    var createProductionJobResponse = postJson(
+        "/api/production-jobs",
+        Map.of(
+            "orderId", orderId,
+            "notes", "Fluxo completo"),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(createProductionJobResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var productionJob = readBody(createProductionJobResponse);
+    var productionJobId = UUID.fromString(productionJob.get("id").toString());
+    var productionJobItemId = UUID.fromString(((java.util.List<Map<String, Object>>) productionJob.get("items")).getFirst().get("id").toString());
+
+    var progressResponse = postJson(
+        "/api/production-jobs/" + productionJobId + "/progress",
+        Map.of(
+            "productionJobItemId", productionJobItemId,
+            "quantity", 3.000,
+            "notes", "Conclusao total"),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(progressResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var progressedJob = readBody(progressResponse);
+    assertThat(progressedJob.get("status")).isEqualTo("FINISHED");
+    var progressedItem = ((java.util.List<Map<String, Object>>) progressedJob.get("items")).getFirst();
+    assertThat(progressedItem.get("status")).isEqualTo("DONE");
+    assertThat(new BigDecimal(progressedItem.get("quantityDone").toString())).isEqualByComparingTo("3.000");
+
+    var materialResponse = getJson(
+        "/api/materials/" + materialId,
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(materialResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(new BigDecimal(readBody(materialResponse).get("currentStock").toString())).isEqualByComparingTo("14.000");
+
+    var createReceivablesResponse = postJson(
+        "/api/receivables",
+        Map.of(
+            "orderId", orderId,
+            "issueDate", "2026-04-10",
+            "installments", java.util.List.of(Map.of(
+                "installmentNumber", 1,
+                "dueDate", "2026-04-20",
+                "amount", 360.00)),
+            "notes", "Fluxo completo"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+    assertThat(createReceivablesResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var receivableId = UUID.fromString(readListBody(createReceivablesResponse).getFirst().get("id").toString());
+
+    var partialPaymentResponse = patchJson(
+        "/api/receivables/" + receivableId + "/register-payment",
+        Map.of(
+            "paidAt", "2026-04-11T09:00:00Z",
+            "amountPaid", 100.00,
+            "paymentMethod", "PIX",
+            "notes", "Entrada do fluxo"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+    assertThat(partialPaymentResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(partialPaymentResponse).get("status")).isEqualTo("PARTIALLY_PAID");
+
+    var fullPaymentResponse = patchJson(
+        "/api/receivables/" + receivableId + "/register-payment",
+        Map.of(
+            "paidAt", "2026-04-12T16:30:00Z",
+            "amountPaid", 260.00,
+            "paymentMethod", "PIX",
+            "notes", "Quitacao do fluxo"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+    assertThat(fullPaymentResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var paidReceivable = readBody(fullPaymentResponse);
+    assertThat(paidReceivable.get("status")).isEqualTo("PAID");
+    assertThat(new BigDecimal(paidReceivable.get("outstandingAmount").toString())).isEqualByComparingTo("0.00");
+    }
+
+    @Test
     void shouldRejectReceivableAccessForSalesProfile() throws Exception {
     insertSalesUser();
 

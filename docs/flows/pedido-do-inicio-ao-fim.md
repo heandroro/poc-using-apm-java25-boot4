@@ -12,13 +12,10 @@ flowchart TD
     enviar --> aprovado{Cliente aprovou?}
     aprovado -- Nao --> fimNegocio[Encerrar oportunidade ou revisar proposta]
     aprovado -- Sim --> converter[Converter em pedido]
-    converter --> aprovarPedido[Aprovar pedido]
-    aprovarPedido --> iniciarProd[Iniciar producao]
-    iniciarProd --> consumir[Registrar baixa de insumo]
-    consumir --> finalizarProd[Finalizar producao]
-    finalizarProd --> pronto[Marcar pedido como pronto]
-    pronto --> entregar[Entregar pedido]
-    entregar --> gerarParcelas[Gerar ou acompanhar parcelas]
+    converter --> criarJob[Criar job de producao]
+    criarJob --> apontar[Registrar apontamento de producao]
+    apontar --> consumir[Consumir insumos automaticamente]
+    consumir --> gerarParcelas[Gerar ou acompanhar parcelas]
     gerarParcelas --> pagamento{Pagamento recebido?}
     pagamento -- Nao --> vencimento[Monitorar vencimento e inadimplencia]
     pagamento -- Sim --> baixar[Registrar recebimento]
