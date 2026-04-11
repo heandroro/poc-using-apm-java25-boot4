@@ -19,7 +19,8 @@ class CustomerHttpResponsesTest {
   @Test
   void should_map_customer_without_optional_fields() {
     var now = OffsetDateTime.parse("2026-04-11T12:00:00Z");
-    var customer = Customer.create(UUID.randomUUID(), CustomerType.COMPANY, "Grafica", null, null, now);
+    var customer =
+        Customer.create(UUID.randomUUID(), CustomerType.COMPANY, "Grafica", null, null, now);
 
     var response = CustomerHttpResponses.toCustomerResponse(customer);
 

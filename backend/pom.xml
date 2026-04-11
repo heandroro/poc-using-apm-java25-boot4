@@ -21,6 +21,8 @@
         <maven.compiler.release>25</maven.compiler.release>
         <testcontainers.version>1.21.3</testcontainers.version>
         <springdoc-openapi.version>3.0.2</springdoc-openapi.version>
+        <spotless.maven.plugin.version>2.44.4</spotless.maven.plugin.version>
+        <google.java.format.version>1.28.0</google.java.format.version>
     </properties>
 
     <dependencyManagement>
@@ -125,6 +127,31 @@
                 <configuration>
                     <argLine>@{argLine} --enable-preview</argLine>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+                <version>${spotless.maven.plugin.version}</version>
+                <configuration>
+                    <java>
+                        <includes>
+                            <include>src/main/java/**/*.java</include>
+                            <include>src/test/java/**/*.java</include>
+                        </includes>
+                        <googleJavaFormat>
+                            <version>${google.java.format.version}</version>
+                        </googleJavaFormat>
+                    </java>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>spotless-check</id>
+                        <phase>validate</phase>
+                        <goals>
+                            <goal>check</goal>
+                        </goals>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.jacoco</groupId>

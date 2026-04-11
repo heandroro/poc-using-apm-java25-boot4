@@ -86,6 +86,22 @@ Tambem existem testes de integracao para fluxos HTTP e persistencia, incluindo:
 
 ### Comandos uteis
 
+Formatar automaticamente os arquivos Java do backend com o mesmo padrao do build:
+
+```bash
+cd backend
+mvn spotless:apply
+```
+
+Validar somente a formatacao Java do backend:
+
+```bash
+cd backend
+mvn spotless:check
+```
+
+Observacao: o modulo `backend` ja executa `spotless:check` na fase `validate`, usando Google Java Format 1.28.0. Na pratica, `mvn test` e `mvn verify` tambem falham se a formatacao estiver fora do padrao.
+
 Executar a suite direcionada de controllers:
 
 ```bash
