@@ -43,6 +43,8 @@ class HttpApiIntegrationTest {
     private static final String ADMIN_PASSWORD = "admin123";
     private static final String SALES_EMAIL = "sales@grafica.local";
     private static final String SALES_PASSWORD = "sales123";
+    private static final String FINANCE_EMAIL = "finance@grafica.local";
+    private static final String FINANCE_PASSWORD = "finance123";
     private static final String PRODUCTION_EMAIL = "production@grafica.local";
     private static final String PRODUCTION_PASSWORD = "production123";
     private static final String FIXED_TIMESTAMP = "2026-04-10T20:00:00Z";
@@ -597,6 +599,101 @@ class HttpApiIntegrationTest {
         assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
         }
 
+    @Test
+    void shouldCreateReceivablesAndRegisterPaymentsViaHttpWhenAuthenticatedAsFinance() throws Exception {
+    insertFinanceUser();
+
+    var customerId = UUID.randomUUID();
+    insertCustomer(customerId);
+
+    var createQuoteResponse = postJson(
+        "/api/quotes",
+        Map.of(
+            "customerId", customerId,
+            "createdBy", ADMIN_USER_ID,
+            "items", java.util.List.of(Map.of(
+                "description", "Pedido financeiro",
+                "quantity", 2,
+                "unitPrice", 50.00,
+                "discountAmount", 0.00))),
+        basicAuthorization());
+    var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+    postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+    postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+
+    var convertResponse = postJson(
+        "/api/quotes/" + quoteId + "/convert-to-order",
+        Map.of("paymentTerms", "boleto"),
+        basicAuthorization());
+    var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
+
+    var createReceivablesResponse = postJson(
+        "/api/receivables",
+        Map.of(
+            "orderId", orderId,
+            "issueDate", "2026-04-10",
+            "installments", java.util.List.of(Map.of(
+                "installmentNumber", 1,
+                "dueDate", "2026-04-20",
+                "amount", 100.00)),
+            "notes", "Gerado para o pedido"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+
+    assertThat(createReceivablesResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+    var receivables = readListBody(createReceivablesResponse);
+    assertThat(receivables).hasSize(1);
+    var receivableId = UUID.fromString(receivables.getFirst().get("id").toString());
+    assertThat(receivables.getFirst().get("status")).isEqualTo("PENDING");
+
+    var partialPaymentResponse = patchJson(
+        "/api/receivables/" + receivableId + "/register-payment",
+        Map.of(
+            "paidAt", "2026-04-11T09:00:00Z",
+            "amountPaid", 40.00,
+            "paymentMethod", "PIX",
+            "notes", "Entrada parcial"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+
+    assertThat(partialPaymentResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var partialReceivable = readBody(partialPaymentResponse);
+    assertThat(partialReceivable.get("status")).isEqualTo("PARTIALLY_PAID");
+    assertThat(new BigDecimal(partialReceivable.get("paidAmount").toString())).isEqualByComparingTo("40.00");
+    assertThat(new BigDecimal(partialReceivable.get("outstandingAmount").toString())).isEqualByComparingTo("60.00");
+
+    var fullPaymentResponse = patchJson(
+        "/api/receivables/" + receivableId + "/register-payment",
+        Map.of(
+            "paidAt", "2026-04-12T10:00:00Z",
+            "amountPaid", 60.00,
+            "paymentMethod", "PIX",
+            "notes", "Quitacao final"),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+
+    assertThat(fullPaymentResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var paidReceivable = readBody(fullPaymentResponse);
+    assertThat(paidReceivable.get("status")).isEqualTo("PAID");
+    assertThat(new BigDecimal(paidReceivable.get("paidAmount").toString())).isEqualByComparingTo("100.00");
+    assertThat(new BigDecimal(paidReceivable.get("outstandingAmount").toString())).isEqualByComparingTo("0.00");
+
+    var listReceivablesResponse = getJson(
+        "/api/receivables?orderId=" + orderId,
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+    assertThat(listReceivablesResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    var persistedReceivables = readListBody(listReceivablesResponse);
+    assertThat(persistedReceivables).hasSize(1);
+    assertThat(persistedReceivables.getFirst().get("status")).isEqualTo("PAID");
+    }
+
+    @Test
+    void shouldRejectReceivableAccessForSalesProfile() throws Exception {
+    insertSalesUser();
+
+    var response = getJson("/api/receivables", basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+
+    assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    }
+
     private HttpResponse<String> postJson(String path, Object body, String authorizationHeader) throws Exception {
         var builder = HttpRequest.newBuilder(baseUri(path))
                 .header("Content-Type", "application/json");
@@ -614,6 +711,16 @@ class HttpApiIntegrationTest {
             builder.header(AUTHORIZATION, authorizationHeader);
         }
         var request = builder.GET().build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> patchJson(String path, Object body, String authorizationHeader) throws Exception {
+        var builder = HttpRequest.newBuilder(baseUri(path))
+                .header("Content-Type", "application/json");
+        if (authorizationHeader != null) {
+            builder.header(AUTHORIZATION, authorizationHeader);
+        }
+        var request = builder.method("PATCH", HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body))).build();
         return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
@@ -692,6 +799,29 @@ class HttpApiIntegrationTest {
                 productionUserId,
                 UUID.fromString("76d0d8aa-8f67-4bcf-b68f-bfe05a613333"));
     }
+
+            private void insertFinanceUser() {
+            var financeUserId = UUID.randomUUID();
+            jdbcTemplate.update(
+                """
+                insert into users (id, name, email, password_hash, active, created_at, updated_at)
+                values (?, ?, ?, ?, ?, ?, ?)
+                """,
+                financeUserId,
+                "Financeiro",
+                FINANCE_EMAIL,
+                "{noop}" + FINANCE_PASSWORD,
+                true,
+                OffsetDateTime.parse(FIXED_TIMESTAMP),
+                OffsetDateTime.parse(FIXED_TIMESTAMP));
+            jdbcTemplate.update(
+                """
+                insert into user_roles (user_id, role_id)
+                values (?, ?)
+                """,
+                financeUserId,
+                UUID.fromString("1d602b73-5c35-4fb6-b7d8-2f6e5d8e4444"));
+            }
 
     private void insertCustomer(UUID customerId) {
         jdbcTemplate.update(

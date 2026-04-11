@@ -7,6 +7,11 @@ import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMate
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
+import br.com.suaempresa.grafica.application.finance.usecase.CancelReceivableUseCase;
+import br.com.suaempresa.grafica.application.finance.usecase.CreateReceivablesForOrderUseCase;
+import br.com.suaempresa.grafica.application.finance.usecase.GetReceivableUseCase;
+import br.com.suaempresa.grafica.application.finance.usecase.ListReceivablesUseCase;
+import br.com.suaempresa.grafica.application.finance.usecase.RegisterReceivablePaymentUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.CreateUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.GetUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.ListRolesUseCase;
@@ -28,6 +33,7 @@ import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemMaterialRepository;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
+import br.com.suaempresa.grafica.domain.finance.port.ReceivableRepository;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
 import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
 import br.com.suaempresa.grafica.domain.inventory.port.InventoryMovementRepository;
@@ -95,6 +101,36 @@ public class ApplicationBeanConfiguration {
     @Bean
     GetCustomerUseCase getCustomerUseCase(CustomerRepository customerRepository) {
         return new GetCustomerUseCase(customerRepository);
+    }
+
+    @Bean
+    CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase(
+            ReceivableRepository receivableRepository,
+            OrderRepository orderRepository,
+            Clock clock) {
+        return new CreateReceivablesForOrderUseCase(receivableRepository, orderRepository, clock);
+    }
+
+    @Bean
+    GetReceivableUseCase getReceivableUseCase(ReceivableRepository receivableRepository) {
+        return new GetReceivableUseCase(receivableRepository);
+    }
+
+    @Bean
+    ListReceivablesUseCase listReceivablesUseCase(ReceivableRepository receivableRepository) {
+        return new ListReceivablesUseCase(receivableRepository);
+    }
+
+    @Bean
+    RegisterReceivablePaymentUseCase registerReceivablePaymentUseCase(
+            ReceivableRepository receivableRepository,
+            Clock clock) {
+        return new RegisterReceivablePaymentUseCase(receivableRepository, clock);
+    }
+
+    @Bean
+    CancelReceivableUseCase cancelReceivableUseCase(ReceivableRepository receivableRepository, Clock clock) {
+        return new CancelReceivableUseCase(receivableRepository, clock);
     }
 
     @Bean
