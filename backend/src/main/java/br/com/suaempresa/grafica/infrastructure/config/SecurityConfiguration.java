@@ -24,7 +24,15 @@ public class SecurityConfiguration {
         return http
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/actuator/health", "/actuator/info", "/api/system/ping").permitAll()
+                        .requestMatchers(
+                                "/actuator/health",
+                                "/actuator/info",
+                                "/api/system/ping",
+                                "/v3/api-docs/**",
+                                "/v3/api-docs.yaml",
+                                "/swagger-ui.html",
+                                "/swagger-ui/**")
+                        .permitAll()
                         .requestMatchers("/api/users/**", "/api/roles/**").hasRole("ADMIN")
                         .requestMatchers("/api/catalog-items/**").hasAnyRole("ADMIN", "SALES")
                         .requestMatchers("/api/materials/**").hasAnyRole("ADMIN", "PRODUCTION")

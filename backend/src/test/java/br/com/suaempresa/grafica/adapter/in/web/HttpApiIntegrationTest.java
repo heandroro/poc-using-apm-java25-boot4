@@ -91,6 +91,30 @@ class HttpApiIntegrationTest {
     }
 
     @Test
+    void shouldExposeOpenApiDocumentWithoutAuthentication() throws Exception {
+        var response = getJson("/v3/api-docs", null);
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var body = readBody(response);
+        assertThat(body.get("openapi").toString()).startsWith("3.");
+        assertThat(((Map<?, ?>) body.get("info")).get("title")).isEqualTo("Grafica API");
+        assertThat(body.get("paths")).isInstanceOf(Map.class);
+    }
+
+    @Test
+    void shouldExposeSwaggerUiWithoutAuthentication() throws Exception {
+        var request = HttpRequest.newBuilder(baseUri("/swagger-ui.html"))
+                .header("Accept", "text/html")
+                .GET()
+                .build();
+
+        var response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+
+        assertThat(response.statusCode()).isEqualTo(HttpStatus.FOUND.value());
+        assertThat(response.headers().firstValue(LOCATION)).hasValue("/swagger-ui/index.html");
+    }
+
+    @Test
     void shouldCreateAndFetchCustomerViaHttpWhenAuthenticated() throws Exception {
         var createResponse = postJson(
                 "/api/customers",

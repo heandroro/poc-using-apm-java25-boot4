@@ -41,6 +41,16 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 6. [api/resources.md](api/resources.md)
 7. [flows/pedido-do-inicio-ao-fim.md](flows/pedido-do-inicio-ao-fim.md)
 
+## Referencias Spring
+
+- Projeto atualmente usa Spring Boot `4.0.0` e Spring Framework `7.0.x` no backend
+- Ultima documentacao oficial publicada consultada em 2026-04-11: Spring Boot `4.0.5`
+- Ultima documentacao oficial publicada consultada em 2026-04-11: Spring Framework `7.0.6`
+- Spring Boot docs: https://spring.io/projects/spring-boot
+- Spring Framework docs: https://spring.io/projects/spring-framework
+- Referencia Spring Framework: https://docs.spring.io/spring-framework/reference/
+- Guias Spring: https://spring.io/guides
+
 ## Escopo da V1
 
 - Clientes
@@ -63,5 +73,6 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 ## Foco atual
 
 - V1 encerrada e validada ate a `v0.1.7`
-- V2 iniciada na `v0.2.0`
-- Proxima linha de evolucao: ciclo operacional completo de pedidos, enderecos de clientes e operacoes administrativas complementares
+- V2 implementada e encerrada na `v0.2.5`
+- A base atual inclui enderecos de clientes, operacoes administrativas de catalogo, fluxo operacional de pedidos e endurecimento de autorizacao
+- Novas evolucoes devem ser tratadas como incrementos posteriores a V2, e nao como pendencias da linha `v0.2.x`

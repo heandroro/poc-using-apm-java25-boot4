@@ -20,6 +20,7 @@
         <java.version>25</java.version>
         <maven.compiler.release>25</maven.compiler.release>
         <testcontainers.version>1.21.3</testcontainers.version>
+        <springdoc-openapi.version>3.0.2</springdoc-openapi.version>
     </properties>
 
     <dependencyManagement>
@@ -68,6 +69,11 @@
             <artifactId>postgresql</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>${springdoc-openapi.version}</version>
+        </dependency>
 
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -107,6 +113,7 @@
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
                     <release>${maven.compiler.release}</release>
+                    <parameters>true</parameters>
                     <compilerArgs>
                         <arg>--enable-preview</arg>
                     </compilerArgs>

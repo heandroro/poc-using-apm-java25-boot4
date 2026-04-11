@@ -21,3 +21,15 @@ management:
     web:
       exposure:
         include: health,info,metrics
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  packages-to-scan: br.com.suaempresa.grafica.adapter.in.web
+  paths-to-match: /api/**
+  writer-with-default-pretty-printer: true
+  swagger-ui:
+    path: /swagger-ui.html
+    disable-swagger-default-url: true
+    operations-sorter: alpha
+    tags-sorter: alpha
