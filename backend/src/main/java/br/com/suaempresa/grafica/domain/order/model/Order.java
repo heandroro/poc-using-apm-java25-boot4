@@ -118,6 +118,30 @@ public final class Order {
         updatedAt = now;
     }
 
+    public void startProduction(OffsetDateTime now) {
+        if (status != OrderStatus.APPROVED) {
+            throw new IllegalStateException("only approved orders can enter production");
+        }
+        status = OrderStatus.IN_PRODUCTION;
+        updatedAt = now;
+    }
+
+    public void markReady(OffsetDateTime now) {
+        if (status != OrderStatus.IN_PRODUCTION) {
+            throw new IllegalStateException("only orders in production can be marked ready");
+        }
+        status = OrderStatus.READY;
+        updatedAt = now;
+    }
+
+    public void deliver(OffsetDateTime now) {
+        if (status != OrderStatus.READY) {
+            throw new IllegalStateException("only ready orders can be delivered");
+        }
+        status = OrderStatus.DELIVERED;
+        updatedAt = now;
+    }
+
     public UUID quoteId() {
         return quoteId;
     }

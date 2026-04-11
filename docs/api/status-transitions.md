@@ -8,13 +8,23 @@
 
 ## Orders
 
-- Na V1 implementada, pedidos nascem em `DRAFT` quando um orcamento aprovado e convertido.
-- Transicoes adicionais de pedido permanecem previstas para evolucao futura do dominio.
+- `DRAFT -> APPROVED`
+- `DRAFT -> CANCELLED`
+- `APPROVED -> IN_PRODUCTION`
+- `APPROVED -> CANCELLED`
+- `IN_PRODUCTION -> READY`
+- `READY -> DELIVERED`
+
+Observacao: pedidos continuam nascendo em `DRAFT` tanto na criacao direta quanto na conversao de um orcamento aprovado.
 
 ## Production Jobs
 
-- `PENDING -> STARTED` quando o primeiro apontamento e registrado
-- `STARTED -> FINISHED` quando todos os itens do job atingem a quantidade planejada
+- `PENDING -> STARTED`
+- `STARTED -> PAUSED`
+- `PAUSED -> STARTED`
+- `STARTED -> FINISHED`
+
+Observacao: o apontamento de progresso passou a exigir job em `STARTED`; a finalizacao e uma transicao explicita separada.
 
 ## Receivables
 

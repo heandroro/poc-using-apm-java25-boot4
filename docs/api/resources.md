@@ -61,14 +61,19 @@
 - `GET /api/orders/{id}`
 - `PATCH /api/orders/{id}/approve`
 - `PATCH /api/orders/{id}/cancel`
+- `PATCH /api/orders/{id}/mark-ready`
+- `PATCH /api/orders/{id}/deliver`
 
-Observacao: na V1 o pedido e originado pela conversao de um orcamento aprovado via `POST /api/quotes/{id}/convert-to-order`.
+Observacao: pedidos podem ser originados pela conversao de um orcamento aprovado via `POST /api/quotes/{id}/convert-to-order` ou pela criacao direta em `POST /api/orders`.
 
 ### Production Jobs
 
 - `POST /api/production-jobs`
 - `GET /api/production-jobs`
 - `GET /api/production-jobs/{id}`
+- `PATCH /api/production-jobs/{id}/start`
+- `PATCH /api/production-jobs/{id}/pause`
+- `PATCH /api/production-jobs/{id}/finish`
 - `POST /api/production-jobs/{id}/progress`
 
 ### Receivables

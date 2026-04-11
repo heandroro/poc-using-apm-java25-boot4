@@ -3,9 +3,12 @@ package br.com.suaempresa.grafica.adapter.in.web.production;
 import br.com.suaempresa.grafica.application.production.dto.CreateProductionJobCommand;
 import br.com.suaempresa.grafica.application.production.dto.RegisterProductionProgressCommand;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.FinishProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.PauseProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.RegisterProductionProgressUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.StartProductionJobUseCase;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJob;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobItem;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobItemStatus;
@@ -20,6 +23,7 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -33,16 +37,25 @@ public class ProductionJobController {
     private final CreateProductionJobUseCase createProductionJobUseCase;
     private final GetProductionJobUseCase getProductionJobUseCase;
     private final ListProductionJobsUseCase listProductionJobsUseCase;
+    private final StartProductionJobUseCase startProductionJobUseCase;
+    private final PauseProductionJobUseCase pauseProductionJobUseCase;
+    private final FinishProductionJobUseCase finishProductionJobUseCase;
     private final RegisterProductionProgressUseCase registerProductionProgressUseCase;
 
     public ProductionJobController(
             CreateProductionJobUseCase createProductionJobUseCase,
             GetProductionJobUseCase getProductionJobUseCase,
             ListProductionJobsUseCase listProductionJobsUseCase,
+            StartProductionJobUseCase startProductionJobUseCase,
+            PauseProductionJobUseCase pauseProductionJobUseCase,
+            FinishProductionJobUseCase finishProductionJobUseCase,
             RegisterProductionProgressUseCase registerProductionProgressUseCase) {
         this.createProductionJobUseCase = createProductionJobUseCase;
         this.getProductionJobUseCase = getProductionJobUseCase;
         this.listProductionJobsUseCase = listProductionJobsUseCase;
+        this.startProductionJobUseCase = startProductionJobUseCase;
+        this.pauseProductionJobUseCase = pauseProductionJobUseCase;
+        this.finishProductionJobUseCase = finishProductionJobUseCase;
         this.registerProductionProgressUseCase = registerProductionProgressUseCase;
     }
 
@@ -65,6 +78,21 @@ public class ProductionJobController {
     @GetMapping("/{productionJobId}")
     ProductionJobResponse getById(@PathVariable UUID productionJobId) {
         return ProductionJobResponse.from(getProductionJobUseCase.execute(productionJobId));
+    }
+
+    @PatchMapping("/{productionJobId}/start")
+    ProductionJobResponse start(@PathVariable UUID productionJobId) {
+        return ProductionJobResponse.from(startProductionJobUseCase.execute(productionJobId));
+    }
+
+    @PatchMapping("/{productionJobId}/pause")
+    ProductionJobResponse pause(@PathVariable UUID productionJobId) {
+        return ProductionJobResponse.from(pauseProductionJobUseCase.execute(productionJobId));
+    }
+
+    @PatchMapping("/{productionJobId}/finish")
+    ProductionJobResponse finish(@PathVariable UUID productionJobId) {
+        return ProductionJobResponse.from(finishProductionJobUseCase.execute(productionJobId));
     }
 
     @PostMapping("/{productionJobId}/progress")

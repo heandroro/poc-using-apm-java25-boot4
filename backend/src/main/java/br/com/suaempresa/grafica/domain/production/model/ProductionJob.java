@@ -139,6 +139,67 @@ public final class ProductionJob {
         return items;
     }
 
+    public ProductionJob start(OffsetDateTime now) {
+        Objects.requireNonNull(now, "now must not be null");
+        if (status != ProductionJobStatus.PENDING && status != ProductionJobStatus.PAUSED) {
+            throw new IllegalStateException("production job cannot be started in current status");
+        }
+        return new ProductionJob(
+                id,
+                orderId,
+                ProductionJobStatus.STARTED,
+                plannedStartAt,
+                plannedEndAt,
+                startedAt == null ? now : startedAt,
+                null,
+                notes,
+                createdAt,
+                now,
+                items);
+    }
+
+    public ProductionJob pause(OffsetDateTime now) {
+        Objects.requireNonNull(now, "now must not be null");
+        if (status != ProductionJobStatus.STARTED) {
+            throw new IllegalStateException("only started production jobs can be paused");
+        }
+        return new ProductionJob(
+                id,
+                orderId,
+                ProductionJobStatus.PAUSED,
+                plannedStartAt,
+                plannedEndAt,
+                startedAt,
+                null,
+                notes,
+                createdAt,
+                now,
+                items);
+    }
+
+    public ProductionJob finish(OffsetDateTime now) {
+        Objects.requireNonNull(now, "now must not be null");
+        if (status != ProductionJobStatus.STARTED && status != ProductionJobStatus.PAUSED) {
+            throw new IllegalStateException("only active production jobs can be finished");
+        }
+        var allDone = items.stream().allMatch(item -> item.status() == ProductionJobItemStatus.DONE);
+        if (!allDone) {
+            throw new IllegalStateException("production job cannot be finished before all items are done");
+        }
+        return new ProductionJob(
+                id,
+                orderId,
+                ProductionJobStatus.FINISHED,
+                plannedStartAt,
+                plannedEndAt,
+                startedAt,
+                now,
+                notes,
+                createdAt,
+                now,
+                items);
+    }
+
     public ProductionJob registerProgress(
             UUID productionJobItemId,
             java.math.BigDecimal quantity,
@@ -146,8 +207,8 @@ public final class ProductionJob {
             OffsetDateTime now) {
         Objects.requireNonNull(productionJobItemId, "productionJobItemId must not be null");
         Objects.requireNonNull(now, "now must not be null");
-        if (status == ProductionJobStatus.FINISHED || status == ProductionJobStatus.CANCELLED) {
-            throw new IllegalStateException("production job cannot receive progress in current status");
+        if (status != ProductionJobStatus.STARTED) {
+            throw new IllegalStateException("production job must be started before receiving progress");
         }
 
         var itemFound = false;
@@ -165,19 +226,14 @@ public final class ProductionJob {
             throw new IllegalArgumentException("production job item not found");
         }
 
-        var allDone = updatedItems.stream().allMatch(item -> item.status() == ProductionJobItemStatus.DONE);
-        var newStatus = allDone ? ProductionJobStatus.FINISHED : ProductionJobStatus.STARTED;
-        var newStartedAt = startedAt == null ? now : startedAt;
-        var newFinishedAt = allDone ? now : null;
-
         return new ProductionJob(
                 id,
                 orderId,
-                newStatus,
+            status,
                 plannedStartAt,
                 plannedEndAt,
-                newStartedAt,
-                newFinishedAt,
+            startedAt,
+            finishedAt,
                 notes,
                 createdAt,
                 now,

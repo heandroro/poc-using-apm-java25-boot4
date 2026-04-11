@@ -96,24 +96,10 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.2.1`: enderecos de clientes com CRUD basico e cobertura HTTP
 - `v0.2.2`: operacoes administrativas de catalog items com update e ativacao/desativacao
 - `v0.2.3`: pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento
+- `v0.2.4`: ciclo operacional explicito de pedido e producao com start, pause, finish, ready e deliver
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.2.4`: fechar o ciclo operacional de pedidos e producao com estados explicitos de start, pause, finish, ready e deliver.
-2. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
+1. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
 
 Enquanto nao houver novo escopo definido, a `v0.2.0` representa a abertura formal da V2 a partir da base validada da `v0.1.7`.
-- suportar `start`, `pause` e `finish` de production job quando fizer sentido no dominio
-- suportar `mark-ready` e `deliver` no fluxo de pedido
-
-### v0.2.5
-
-- implementar expiracao de quotes quando a regra for disparada pelo caso de uso
-- ampliar matriz de autorizacao por perfil para os novos endpoints
-- consolidar testes de regressao e documentacao final da V2
-
-## Criterios de continuidade
-
-- cada versao deve manter a base compilando e com testes relevantes verdes
-- cada etapa deve atualizar a documentacao de recursos e transicoes quando houver mudanca de contrato
-- o roadmap pode ser refinado durante a execucao, desde que preserve fatias fechadas e verificaveis

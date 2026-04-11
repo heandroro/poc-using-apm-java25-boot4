@@ -6,8 +6,10 @@ import br.com.suaempresa.grafica.application.order.dto.CreateOrderItemCommand;
 import br.com.suaempresa.grafica.application.order.usecase.ApproveOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.CancelOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.CreateOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.DeliverOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ListOrdersUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.MarkOrderReadyUseCase;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.order.model.OrderItem;
@@ -39,6 +41,8 @@ public class OrderController {
     private final ListOrdersUseCase listOrdersUseCase;
     private final ApproveOrderUseCase approveOrderUseCase;
     private final CancelOrderUseCase cancelOrderUseCase;
+    private final MarkOrderReadyUseCase markOrderReadyUseCase;
+    private final DeliverOrderUseCase deliverOrderUseCase;
     private final GetCatalogItemUseCase getCatalogItemUseCase;
 
     public OrderController(
@@ -47,12 +51,16 @@ public class OrderController {
             ListOrdersUseCase listOrdersUseCase,
             ApproveOrderUseCase approveOrderUseCase,
             CancelOrderUseCase cancelOrderUseCase,
+            MarkOrderReadyUseCase markOrderReadyUseCase,
+            DeliverOrderUseCase deliverOrderUseCase,
             GetCatalogItemUseCase getCatalogItemUseCase) {
         this.createOrderUseCase = createOrderUseCase;
         this.getOrderUseCase = getOrderUseCase;
         this.listOrdersUseCase = listOrdersUseCase;
         this.approveOrderUseCase = approveOrderUseCase;
         this.cancelOrderUseCase = cancelOrderUseCase;
+        this.markOrderReadyUseCase = markOrderReadyUseCase;
+        this.deliverOrderUseCase = deliverOrderUseCase;
         this.getCatalogItemUseCase = getCatalogItemUseCase;
     }
 
@@ -93,6 +101,16 @@ public class OrderController {
     @PatchMapping("/{orderId}/cancel")
     OrderResponse cancel(@PathVariable UUID orderId) {
         return toOrderResponse(cancelOrderUseCase.execute(orderId));
+    }
+
+    @PatchMapping("/{orderId}/mark-ready")
+    OrderResponse markReady(@PathVariable UUID orderId) {
+        return toOrderResponse(markOrderReadyUseCase.execute(orderId));
+    }
+
+    @PatchMapping("/{orderId}/deliver")
+    OrderResponse deliver(@PathVariable UUID orderId) {
+        return toOrderResponse(deliverOrderUseCase.execute(orderId));
     }
 
     public record CreateOrderRequest(

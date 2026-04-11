@@ -1,6 +1,7 @@
 package br.com.suaempresa.grafica.application.production.usecase;
 
 import br.com.suaempresa.grafica.application.production.dto.CreateProductionJobCommand;
+import br.com.suaempresa.grafica.domain.order.model.OrderStatus;
 import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJob;
 import br.com.suaempresa.grafica.domain.production.model.ProductionJobItem;
@@ -34,6 +35,9 @@ public class CreateProductionJobUseCase {
         Objects.requireNonNull(command, "command must not be null");
         var order = orderRepository.findById(command.orderId())
                 .orElseThrow(() -> new NoSuchElementException("order not found"));
+                if (order.status() != OrderStatus.APPROVED) {
+                        throw new IllegalStateException("only approved orders can create production jobs");
+                }
 
         productionJobRepository.findByOrderId(command.orderId())
                 .ifPresent(existing -> {

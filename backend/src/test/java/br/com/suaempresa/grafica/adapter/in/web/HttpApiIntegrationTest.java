@@ -835,6 +835,12 @@ class HttpApiIntegrationTest {
             basicAuthorization());
         var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
 
+        var approveOrderResponse = patchJson(
+            "/api/orders/" + orderId + "/approve",
+            Map.of(),
+            basicAuthorization());
+        assertThat(approveOrderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+
         var createProductionJobResponse = postJson(
             "/api/production-jobs",
             Map.of(
@@ -925,6 +931,11 @@ class HttpApiIntegrationTest {
             basicAuthorization());
         var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
 
+        patchJson(
+            "/api/orders/" + orderId + "/approve",
+            Map.of(),
+            basicAuthorization());
+
         var createProductionJobResponse = postJson(
             "/api/production-jobs",
             Map.of("orderId", orderId),
@@ -932,6 +943,13 @@ class HttpApiIntegrationTest {
         var productionJob = readBody(createProductionJobResponse);
         var productionJobId = UUID.fromString(productionJob.get("id").toString());
         var productionJobItemId = UUID.fromString(((java.util.List<Map<String, Object>>) productionJob.get("items")).getFirst().get("id").toString());
+
+        var startResponse = patchJson(
+            "/api/production-jobs/" + productionJobId + "/start",
+            Map.of(),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(startResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(startResponse).get("status")).isEqualTo("STARTED");
 
         var progressResponse = postJson(
             "/api/production-jobs/" + productionJobId + "/progress",
@@ -954,6 +972,89 @@ class HttpApiIntegrationTest {
         assertThat(materialResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
         var persistedMaterial = readBody(materialResponse);
         assertThat(new BigDecimal(persistedMaterial.get("currentStock").toString())).isEqualByComparingTo("16.000");
+        }
+
+        @Test
+        void shouldStartPauseFinishProductionAndReadyDeliverOrderViaHttp() throws Exception {
+        insertProductionUser();
+
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createOrderResponse = postJson(
+            "/api/orders",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "paymentTerms", "pix",
+                "items", java.util.List.of(Map.of(
+                    "description", "Fluxo operacional",
+                    "quantity", 2,
+                    "unitPrice", 40.00,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        var orderId = UUID.fromString(readBody(createOrderResponse).get("id").toString());
+
+        patchJson("/api/orders/" + orderId + "/approve", Map.of(), basicAuthorization());
+
+        var createProductionJobResponse = postJson(
+            "/api/production-jobs",
+            Map.of("orderId", orderId),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        var productionJob = readBody(createProductionJobResponse);
+        var productionJobId = UUID.fromString(productionJob.get("id").toString());
+        var productionJobItemId = UUID.fromString(((java.util.List<Map<String, Object>>) productionJob.get("items")).getFirst().get("id").toString());
+
+        var startResponse = patchJson(
+            "/api/production-jobs/" + productionJobId + "/start",
+            Map.of(),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(startResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(startResponse).get("status")).isEqualTo("STARTED");
+
+        var pauseResponse = patchJson(
+            "/api/production-jobs/" + productionJobId + "/pause",
+            Map.of(),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(pauseResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(pauseResponse).get("status")).isEqualTo("PAUSED");
+
+        patchJson(
+            "/api/production-jobs/" + productionJobId + "/start",
+            Map.of(),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        var progressResponse = postJson(
+            "/api/production-jobs/" + productionJobId + "/progress",
+            Map.of(
+                "productionJobItemId", productionJobItemId,
+                "quantity", 2.000,
+                "notes", "Conclusao total"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(progressResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(((java.util.List<Map<String, Object>>) readBody(progressResponse).get("items")).getFirst().get("status"))
+            .isEqualTo("DONE");
+
+        var finishResponse = patchJson(
+            "/api/production-jobs/" + productionJobId + "/finish",
+            Map.of(),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(finishResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(finishResponse).get("status")).isEqualTo("FINISHED");
+
+        var markReadyResponse = patchJson(
+            "/api/orders/" + orderId + "/mark-ready",
+            Map.of(),
+            basicAuthorization());
+        assertThat(markReadyResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(markReadyResponse).get("status")).isEqualTo("READY");
+
+        var deliverResponse = patchJson(
+            "/api/orders/" + orderId + "/deliver",
+            Map.of(),
+            basicAuthorization());
+        assertThat(deliverResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(deliverResponse).get("status")).isEqualTo("DELIVERED");
         }
 
         @Test
@@ -996,6 +1097,11 @@ class HttpApiIntegrationTest {
         Map.of("paymentTerms", "boleto"),
         basicAuthorization());
     var orderId = UUID.fromString(readBody(convertResponse).get("id").toString());
+
+    patchJson(
+        "/api/orders/" + orderId + "/approve",
+        Map.of(),
+        basicAuthorization());
 
     var createReceivablesResponse = postJson(
         "/api/receivables",
@@ -1150,6 +1256,10 @@ class HttpApiIntegrationTest {
     assertThat(persistedOrder.get("quoteId").toString()).isEqualTo(quoteId.toString());
     assertThat(persistedOrder.get("status")).isEqualTo("DRAFT");
 
+    var approveOrderResponse = patchJson("/api/orders/" + orderId + "/approve", Map.of(), basicAuthorization());
+    assertThat(approveOrderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(approveOrderResponse).get("status")).isEqualTo("APPROVED");
+
     var createProductionJobResponse = postJson(
         "/api/production-jobs",
         Map.of(
@@ -1161,6 +1271,13 @@ class HttpApiIntegrationTest {
     var productionJobId = UUID.fromString(productionJob.get("id").toString());
     var productionJobItemId = UUID.fromString(((java.util.List<Map<String, Object>>) productionJob.get("items")).getFirst().get("id").toString());
 
+    var startProductionResponse = patchJson(
+        "/api/production-jobs/" + productionJobId + "/start",
+        Map.of(),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(startProductionResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(startProductionResponse).get("status")).isEqualTo("STARTED");
+
     var progressResponse = postJson(
         "/api/production-jobs/" + productionJobId + "/progress",
         Map.of(
@@ -1170,10 +1287,24 @@ class HttpApiIntegrationTest {
         basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
     assertThat(progressResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
     var progressedJob = readBody(progressResponse);
-    assertThat(progressedJob.get("status")).isEqualTo("FINISHED");
+    assertThat(progressedJob.get("status")).isEqualTo("STARTED");
     var progressedItem = ((java.util.List<Map<String, Object>>) progressedJob.get("items")).getFirst();
     assertThat(progressedItem.get("status")).isEqualTo("DONE");
     assertThat(new BigDecimal(progressedItem.get("quantityDone").toString())).isEqualByComparingTo("3.000");
+
+    var finishProductionResponse = patchJson(
+        "/api/production-jobs/" + productionJobId + "/finish",
+        Map.of(),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(finishProductionResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(finishProductionResponse).get("status")).isEqualTo("FINISHED");
+
+    var markReadyResponse = patchJson(
+        "/api/orders/" + orderId + "/mark-ready",
+        Map.of(),
+        basicAuthorization());
+    assertThat(markReadyResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+    assertThat(readBody(markReadyResponse).get("status")).isEqualTo("READY");
 
     var materialResponse = getJson(
         "/api/materials/" + materialId,

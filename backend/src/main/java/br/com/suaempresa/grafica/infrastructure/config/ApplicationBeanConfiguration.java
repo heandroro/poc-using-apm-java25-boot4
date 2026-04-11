@@ -42,12 +42,17 @@ import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUs
 import br.com.suaempresa.grafica.application.order.usecase.ApproveOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.CancelOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.CreateOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.DeliverOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ListOrdersUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.MarkOrderReadyUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.FinishProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.PauseProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.RegisterProductionProgressUseCase;
+import br.com.suaempresa.grafica.application.production.usecase.StartProductionJobUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
@@ -392,6 +397,19 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    MarkOrderReadyUseCase markOrderReadyUseCase(
+            OrderRepository orderRepository,
+            ProductionJobRepository productionJobRepository,
+            Clock clock) {
+        return new MarkOrderReadyUseCase(orderRepository, productionJobRepository, clock);
+    }
+
+    @Bean
+    DeliverOrderUseCase deliverOrderUseCase(OrderRepository orderRepository, Clock clock) {
+        return new DeliverOrderUseCase(orderRepository, clock);
+    }
+
+    @Bean
     CreateProductionJobUseCase createProductionJobUseCase(
             OrderRepository orderRepository,
             ProductionJobRepository productionJobRepository,
@@ -407,6 +425,24 @@ public class ApplicationBeanConfiguration {
     @Bean
     ListProductionJobsUseCase listProductionJobsUseCase(ProductionJobRepository productionJobRepository) {
         return new ListProductionJobsUseCase(productionJobRepository);
+    }
+
+    @Bean
+    StartProductionJobUseCase startProductionJobUseCase(
+            ProductionJobRepository productionJobRepository,
+            OrderRepository orderRepository,
+            Clock clock) {
+        return new StartProductionJobUseCase(productionJobRepository, orderRepository, clock);
+    }
+
+    @Bean
+    PauseProductionJobUseCase pauseProductionJobUseCase(ProductionJobRepository productionJobRepository, Clock clock) {
+        return new PauseProductionJobUseCase(productionJobRepository, clock);
+    }
+
+    @Bean
+    FinishProductionJobUseCase finishProductionJobUseCase(ProductionJobRepository productionJobRepository, Clock clock) {
+        return new FinishProductionJobUseCase(productionJobRepository, clock);
     }
 
     @Bean
