@@ -11,8 +11,10 @@ import java.util.HashSet;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+@Component
 public class CreateReceivablesForOrderUseCase {
 
     private final ReceivableRepository receivableRepository;

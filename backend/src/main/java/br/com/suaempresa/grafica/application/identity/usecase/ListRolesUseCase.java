@@ -4,7 +4,9 @@ import br.com.suaempresa.grafica.domain.identity.model.SystemRole;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class ListRolesUseCase {
 
     private final RoleRepository roleRepository;

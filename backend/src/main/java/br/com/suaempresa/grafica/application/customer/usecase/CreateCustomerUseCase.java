@@ -1,5 +1,6 @@
 package br.com.suaempresa.grafica.application.customer.usecase;
 
+import org.springframework.stereotype.Component;
 import br.com.suaempresa.grafica.application.customer.dto.CreateCustomerCommand;
 import br.com.suaempresa.grafica.domain.customer.model.Customer;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
@@ -9,6 +10,7 @@ import java.time.OffsetDateTime;
 import java.util.Objects;
 import java.util.UUID;
 
+@Component
 public final class CreateCustomerUseCase {
 
     private final CustomerRepository customerRepository;

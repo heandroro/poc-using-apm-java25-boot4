@@ -5,7 +5,9 @@ import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class GetOrderUseCase {
 
     private final OrderRepository orderRepository;

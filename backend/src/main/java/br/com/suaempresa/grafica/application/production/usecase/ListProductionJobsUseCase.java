@@ -4,7 +4,9 @@ import br.com.suaempresa.grafica.domain.production.model.ProductionJob;
 import br.com.suaempresa.grafica.domain.production.port.ProductionJobRepository;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class ListProductionJobsUseCase {
 
     private final ProductionJobRepository productionJobRepository;

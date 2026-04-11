@@ -13,8 +13,10 @@ import java.time.OffsetDateTime;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+@Component
 public class CreateProductionJobUseCase {
 
     private final OrderRepository orderRepository;

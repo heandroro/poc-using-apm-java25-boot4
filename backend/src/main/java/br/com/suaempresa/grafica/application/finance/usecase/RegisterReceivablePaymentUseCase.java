@@ -8,8 +8,10 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
+@Component
 public class RegisterReceivablePaymentUseCase {
 
     private final ReceivableRepository receivableRepository;

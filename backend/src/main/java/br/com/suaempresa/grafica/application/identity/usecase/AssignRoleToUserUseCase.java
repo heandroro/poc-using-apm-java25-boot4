@@ -10,7 +10,9 @@ import java.util.EnumSet;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class AssignRoleToUserUseCase {
 
     private final UserAccountRepository userAccountRepository;

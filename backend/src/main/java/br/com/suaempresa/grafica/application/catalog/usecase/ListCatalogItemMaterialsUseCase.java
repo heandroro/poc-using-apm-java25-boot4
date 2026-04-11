@@ -1,5 +1,6 @@
 package br.com.suaempresa.grafica.application.catalog.usecase;
 
+import org.springframework.stereotype.Component;
 import br.com.suaempresa.grafica.application.catalog.dto.CatalogItemMaterialView;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemMaterialRepository;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
@@ -9,6 +10,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
 
+@Component
 public final class ListCatalogItemMaterialsUseCase {
 
     private final CatalogItemRepository catalogItemRepository;

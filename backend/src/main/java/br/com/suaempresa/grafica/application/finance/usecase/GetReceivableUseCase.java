@@ -5,7 +5,9 @@ import br.com.suaempresa.grafica.domain.finance.port.ReceivableRepository;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public class GetReceivableUseCase {
 
     private final ReceivableRepository receivableRepository;

@@ -4,7 +4,9 @@ import br.com.suaempresa.grafica.domain.inventory.model.Material;
 import br.com.suaempresa.grafica.domain.inventory.port.MaterialRepository;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class ListMaterialsUseCase {
 
     private final MaterialRepository materialRepository;

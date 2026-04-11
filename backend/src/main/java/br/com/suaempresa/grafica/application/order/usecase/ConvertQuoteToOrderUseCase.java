@@ -8,7 +8,9 @@ import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.NoSuchElementException;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class ConvertQuoteToOrderUseCase {
 
     private final QuoteRepository quoteRepository;

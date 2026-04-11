@@ -4,7 +4,9 @@ import br.com.suaempresa.grafica.domain.quote.model.Quote;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import java.util.List;
 import java.util.Objects;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class ListQuotesUseCase {
 
     private final QuoteRepository quoteRepository;

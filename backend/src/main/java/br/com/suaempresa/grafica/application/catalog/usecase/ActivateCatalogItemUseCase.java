@@ -1,5 +1,6 @@
 package br.com.suaempresa.grafica.application.catalog.usecase;
 
+import org.springframework.stereotype.Component;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
 import java.time.Clock;
@@ -8,6 +9,7 @@ import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
 
+@Component
 public final class ActivateCatalogItemUseCase {
 
     private final CatalogItemRepository catalogItemRepository;

@@ -5,7 +5,9 @@ import br.com.suaempresa.grafica.domain.identity.port.UserAccountRepository;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class GetUserUseCase {
 
     private final UserAccountRepository userAccountRepository;

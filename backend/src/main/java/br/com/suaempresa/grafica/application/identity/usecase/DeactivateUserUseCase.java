@@ -7,7 +7,9 @@ import java.time.OffsetDateTime;
 import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.stereotype.Component;
 
+@Component
 public final class DeactivateUserUseCase {
 
     private final UserAccountRepository userAccountRepository;
