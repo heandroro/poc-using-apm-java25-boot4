@@ -1,6 +1,6 @@
 # Projeto Grafica CRUD
 
-Documentacao da V1 do projeto de gestao de grafica. Este diretorio organiza a visao de negocio, a arquitetura, os fluxos criticos, a API implementada e as decisoes arquiteturais da solucao.
+Documentacao da plataforma de gestao de grafica. Este diretorio organiza a visao de negocio, a arquitetura, os fluxos criticos, a API implementada e as decisoes arquiteturais da solucao.
 
 ## Objetivo
 
@@ -10,6 +10,7 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 
 - [glossario.md](glossario.md)
 - [process/versionamento-e-release.md](process/versionamento-e-release.md)
+- [process/roadmap-v2.md](process/roadmap-v2.md)
 - [business/visao-geral.md](business/visao-geral.md)
 - [business/regras-de-negocio.md](business/regras-de-negocio.md)
 - [business/fluxo-operacional.md](business/fluxo-operacional.md)
@@ -58,3 +59,9 @@ Construir uma plataforma para operacao de uma grafica unica, cobrindo cadastro d
 - Contas a pagar
 - Workflow de arte detalhado
 - Integracoes externas obrigatorias
+
+## Foco atual
+
+- V1 encerrada e validada ate a `v0.1.7`
+- V2 iniciada na `v0.2.0`
+- Proxima linha de evolucao: ciclo operacional completo de pedidos, enderecos de clientes e operacoes administrativas complementares
