@@ -86,6 +86,65 @@ public final class CatalogItem {
                 updatedAt);
     }
 
+    public CatalogItem update(
+            CatalogItemType newType,
+            String newSku,
+            String newName,
+            String newDescription,
+            String newUnit,
+            BigDecimal newBasePrice,
+            int newProductionLeadDays,
+            OffsetDateTime now) {
+        return new CatalogItem(
+                id,
+                newType,
+                newSku,
+                newName,
+                newDescription,
+                newUnit,
+                newBasePrice,
+                newProductionLeadDays,
+                active,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
+    public CatalogItem activate(OffsetDateTime now) {
+        if (active) {
+            throw new IllegalStateException("catalog item is already active");
+        }
+        return new CatalogItem(
+                id,
+                type,
+                sku,
+                name,
+                description,
+                unit,
+                basePrice,
+                productionLeadDays,
+                true,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
+    public CatalogItem deactivate(OffsetDateTime now) {
+        if (!active) {
+            throw new IllegalStateException("catalog item is already inactive");
+        }
+        return new CatalogItem(
+                id,
+                type,
+                sku,
+                name,
+                description,
+                unit,
+                basePrice,
+                productionLeadDays,
+                false,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
     public UUID id() {
         return id;
     }

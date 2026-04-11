@@ -393,6 +393,82 @@ class HttpApiIntegrationTest {
         assertThat(new BigDecimal(compositions.getFirst().get("defaultQuantity").toString())).isEqualByComparingTo("1.500");
         }
 
+        @Test
+        void shouldUpdateToggleCatalogItemActivationAndBlockInactiveItemInQuoteViaHttp() throws Exception {
+        insertSalesUser();
+
+        var createCatalogItemResponse = postJson(
+            "/api/catalog-items",
+            Map.of(
+                "type", "PRODUCT",
+                "sku", "CAT-V2-01",
+                "name", "Catalogo Atualizavel",
+                "description", "Versao inicial",
+                "unit", "UNIT",
+                "basePrice", 30.00,
+                "productionLeadDays", 2),
+            basicAuthorization());
+        var catalogItemId = UUID.fromString(readBody(createCatalogItemResponse).get("id").toString());
+
+        var updateResponse = putJson(
+            "/api/catalog-items/" + catalogItemId,
+            Map.of(
+                "type", "PRODUCT",
+                "sku", "CAT-V2-01A",
+                "name", "Catalogo Atualizado",
+                "description", "Versao atualizada",
+                "unit", "UNIT",
+                "basePrice", 45.50,
+                "productionLeadDays", 4),
+            basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+        assertThat(updateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var updatedCatalogItem = readBody(updateResponse);
+        assertThat(updatedCatalogItem.get("sku")).isEqualTo("CAT-V2-01A");
+        assertThat(updatedCatalogItem.get("name")).isEqualTo("Catalogo Atualizado");
+
+        var deactivateResponse = patchJson(
+            "/api/catalog-items/" + catalogItemId + "/deactivate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(deactivateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(deactivateResponse).get("active")).isEqualTo(false);
+
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var blockedQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "catalogItemId", catalogItemId,
+                    "quantity", 1,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        assertThat(blockedQuoteResponse.statusCode()).isEqualTo(HttpStatus.CONFLICT.value());
+        assertThat(blockedQuoteResponse.body()).contains("inactive catalog item cannot be quoted");
+
+        var activateResponse = patchJson(
+            "/api/catalog-items/" + catalogItemId + "/activate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(activateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(activateResponse).get("active")).isEqualTo(true);
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "catalogItemId", catalogItemId,
+                    "quantity", 2,
+                    "discountAmount", 5.00))),
+            basicAuthorization());
+        assertThat(createQuoteResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        }
+
     @Test
     void shouldRejectCatalogItemManagementForProductionProfile() throws Exception {
         insertProductionUser();

@@ -14,4 +14,6 @@ public interface CatalogItemRepository {
     List<CatalogItem> findAll();
 
     CatalogItem save(CatalogItem catalogItem);
+
+    CatalogItem update(CatalogItem catalogItem);
 }

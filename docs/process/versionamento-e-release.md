@@ -94,13 +94,13 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.1.7`: consolidacao dos testes ponta a ponta e revisao da documentacao final da V1
 - `v0.2.0`: abertura da V2 com alinhamento de versionamento e roadmap incremental
 - `v0.2.1`: enderecos de clientes com CRUD basico e cobertura HTTP
+- `v0.2.2`: operacoes administrativas de catalog items com update e ativacao/desativacao
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.2.2`: completar operacoes administrativas de catalog items, incluindo update e ativacao/desativacao.
-2. `v0.2.3`: expandir pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento.
-3. `v0.2.4`: fechar o ciclo operacional de pedidos e producao com estados explicitos de start, pause, finish, ready e deliver.
-4. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
+1. `v0.2.3`: expandir pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento.
+2. `v0.2.4`: fechar o ciclo operacional de pedidos e producao com estados explicitos de start, pause, finish, ready e deliver.
+3. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
 
 Enquanto nao houver novo escopo definido, a `v0.2.0` representa a abertura formal da V2 a partir da base validada da `v0.1.7`.
 - suportar `start`, `pause` e `finish` de production job quando fizer sentido no dominio

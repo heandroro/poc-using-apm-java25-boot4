@@ -85,4 +85,26 @@ public class JdbcCatalogItemRepositoryAdapter implements CatalogItemRepository {
                 catalogItem.updatedAt());
         return findById(catalogItem.id()).orElseThrow();
     }
+
+    @Override
+    public CatalogItem update(CatalogItem catalogItem) {
+        jdbcTemplate.update(
+                """
+                update catalog_items
+                set type = ?, sku = ?, name = ?, description = ?, unit = ?, base_price = ?,
+                    production_lead_days = ?, active = ?, updated_at = ?
+                where id = ?
+                """,
+                catalogItem.type().name(),
+                catalogItem.sku(),
+                catalogItem.name(),
+                catalogItem.description(),
+                catalogItem.unit(),
+                catalogItem.basePrice(),
+                catalogItem.productionLeadDays(),
+                catalogItem.active(),
+                catalogItem.updatedAt(),
+                catalogItem.id());
+        return findById(catalogItem.id()).orElseThrow();
+    }
 }

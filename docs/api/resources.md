@@ -28,6 +28,9 @@
 - `POST /api/catalog-items`
 - `GET /api/catalog-items`
 - `GET /api/catalog-items/{id}`
+- `PUT /api/catalog-items/{id}`
+- `PATCH /api/catalog-items/{id}/activate`
+- `PATCH /api/catalog-items/{id}/deactivate`
 - `POST /api/catalog-items/{id}/materials`
 - `GET /api/catalog-items/{id}/materials`
 

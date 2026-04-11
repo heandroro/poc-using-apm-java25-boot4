@@ -1,10 +1,13 @@
 package br.com.suaempresa.grafica.infrastructure.config;
 
 import br.com.suaempresa.grafica.application.catalog.usecase.CreateCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.ActivateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.AddCatalogItemMaterialUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.DeactivateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
+import br.com.suaempresa.grafica.application.catalog.usecase.UpdateCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.ActivateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
@@ -76,6 +79,21 @@ public class ApplicationBeanConfiguration {
     @Bean
     CreateCatalogItemUseCase createCatalogItemUseCase(CatalogItemRepository catalogItemRepository, Clock clock) {
         return new CreateCatalogItemUseCase(catalogItemRepository, clock);
+    }
+
+    @Bean
+    UpdateCatalogItemUseCase updateCatalogItemUseCase(CatalogItemRepository catalogItemRepository, Clock clock) {
+        return new UpdateCatalogItemUseCase(catalogItemRepository, clock);
+    }
+
+    @Bean
+    ActivateCatalogItemUseCase activateCatalogItemUseCase(CatalogItemRepository catalogItemRepository, Clock clock) {
+        return new ActivateCatalogItemUseCase(catalogItemRepository, clock);
+    }
+
+    @Bean
+    DeactivateCatalogItemUseCase deactivateCatalogItemUseCase(CatalogItemRepository catalogItemRepository, Clock clock) {
+        return new DeactivateCatalogItemUseCase(catalogItemRepository, clock);
     }
 
     @Bean
