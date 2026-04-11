@@ -58,6 +58,23 @@ public final class Customer {
         return new Customer(id, type, name, tradeName, documentNumber, active, createdAt, updatedAt);
     }
 
+    public Customer update(
+            CustomerType newType,
+            String newName,
+            String newTradeName,
+            DocumentNumber newDocumentNumber,
+            OffsetDateTime now) {
+        return new Customer(
+                id,
+                newType,
+                newName,
+                newTradeName,
+                newDocumentNumber,
+                active,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
     public void deactivate(OffsetDateTime now) {
         if (!active) {
             throw new IllegalStateException("customer is already inactive");

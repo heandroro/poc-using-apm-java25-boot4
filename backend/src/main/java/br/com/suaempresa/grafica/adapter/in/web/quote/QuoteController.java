@@ -5,10 +5,14 @@ import br.com.suaempresa.grafica.application.order.dto.ConvertQuoteToOrderComman
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
 import br.com.suaempresa.grafica.application.quote.dto.CreateQuoteCommand;
 import br.com.suaempresa.grafica.application.quote.dto.CreateQuoteItemCommand;
+import br.com.suaempresa.grafica.application.quote.dto.UpdateQuoteCommand;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.ListQuotesUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.RejectQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.UpdateQuoteUseCase;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.order.model.OrderItem;
 import br.com.suaempresa.grafica.domain.order.model.OrderStatus;
@@ -30,8 +34,10 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -42,23 +48,32 @@ public class QuoteController {
 
     private final CreateQuoteUseCase createQuoteUseCase;
     private final GetQuoteUseCase getQuoteUseCase;
+        private final ListQuotesUseCase listQuotesUseCase;
     private final GetCatalogItemUseCase getCatalogItemUseCase;
     private final SendQuoteUseCase sendQuoteUseCase;
     private final ApproveQuoteUseCase approveQuoteUseCase;
+        private final RejectQuoteUseCase rejectQuoteUseCase;
+        private final UpdateQuoteUseCase updateQuoteUseCase;
     private final ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase;
 
     public QuoteController(
             CreateQuoteUseCase createQuoteUseCase,
             GetQuoteUseCase getQuoteUseCase,
+                        ListQuotesUseCase listQuotesUseCase,
             GetCatalogItemUseCase getCatalogItemUseCase,
             SendQuoteUseCase sendQuoteUseCase,
             ApproveQuoteUseCase approveQuoteUseCase,
+                        RejectQuoteUseCase rejectQuoteUseCase,
+                        UpdateQuoteUseCase updateQuoteUseCase,
             ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase) {
         this.createQuoteUseCase = createQuoteUseCase;
         this.getQuoteUseCase = getQuoteUseCase;
+                this.listQuotesUseCase = listQuotesUseCase;
         this.getCatalogItemUseCase = getCatalogItemUseCase;
         this.sendQuoteUseCase = sendQuoteUseCase;
         this.approveQuoteUseCase = approveQuoteUseCase;
+                this.rejectQuoteUseCase = rejectQuoteUseCase;
+                this.updateQuoteUseCase = updateQuoteUseCase;
         this.convertQuoteToOrderUseCase = convertQuoteToOrderUseCase;
     }
 
@@ -80,10 +95,30 @@ public class QuoteController {
                 .body(toQuoteResponse(quote));
     }
 
+        @GetMapping
+        List<QuoteResponse> list() {
+                return listQuotesUseCase.execute().stream().map(this::toQuoteResponse).toList();
+        }
+
     @GetMapping("/{quoteId}")
     QuoteResponse getById(@PathVariable UUID quoteId) {
         return toQuoteResponse(getQuoteUseCase.execute(quoteId));
     }
+
+        @PutMapping("/{quoteId}")
+        QuoteResponse update(@PathVariable UUID quoteId, @Valid @RequestBody UpdateQuoteRequest request) {
+                return toQuoteResponse(updateQuoteUseCase.execute(new UpdateQuoteCommand(
+                                quoteId,
+                                request.customerId(),
+                                request.items().stream()
+                                                .map(item -> new CreateQuoteItemCommand(
+                                                                item.catalogItemId(),
+                                                                item.description(),
+                                                                item.quantity(),
+                                                                item.unitPrice(),
+                                                                item.discountAmount()))
+                                                .toList())));
+        }
 
     @PostMapping("/{quoteId}/send")
     QuoteResponse send(@PathVariable UUID quoteId) {
@@ -94,6 +129,11 @@ public class QuoteController {
     QuoteResponse approve(@PathVariable UUID quoteId) {
         return toQuoteResponse(approveQuoteUseCase.execute(quoteId));
     }
+
+        @PatchMapping("/{quoteId}/reject")
+        QuoteResponse reject(@PathVariable UUID quoteId) {
+                return toQuoteResponse(rejectQuoteUseCase.execute(quoteId));
+        }
 
     @PostMapping("/{quoteId}/convert-to-order")
     ResponseEntity<OrderResponse> convertToOrder(
@@ -120,6 +160,11 @@ public class QuoteController {
             @Positive int quantity,
             @DecimalMin("0.00") BigDecimal unitPrice,
             @DecimalMin("0.00") BigDecimal discountAmount) {
+    }
+
+    public record UpdateQuoteRequest(
+            @NotNull UUID customerId,
+            @NotEmpty List<@Valid CreateQuoteItemRequest> items) {
     }
 
     public record ConvertQuoteToOrderRequest(

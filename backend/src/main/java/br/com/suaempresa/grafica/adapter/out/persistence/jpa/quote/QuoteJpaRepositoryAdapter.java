@@ -5,6 +5,7 @@ import br.com.suaempresa.grafica.domain.quote.model.QuoteItem;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import br.com.suaempresa.grafica.domain.shared.Money;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -23,35 +24,40 @@ public class QuoteJpaRepositoryAdapter implements QuoteRepository {
         return repository.findById(id).map(this::toDomain);
     }
 
-        @Override
-        public Quote save(Quote quote) {
+    @Override
+    public List<Quote> findAll() {
+        return repository.findAll().stream().map(this::toDomain).toList();
+    }
+
+    @Override
+    public Quote save(Quote quote) {
         var entity = new QuoteJpaEntity(
-            quote.id(),
-            quote.customerId(),
-            quote.createdBy(),
-            quote.status(),
-            null,
-            subtotalOf(quote),
-            discountOf(quote),
-            quote.totalAmount().amount(),
-            null,
-            quote.createdAt(),
-            quote.updatedAt());
+                quote.id(),
+                quote.customerId(),
+                quote.createdBy(),
+                quote.status(),
+                null,
+                subtotalOf(quote),
+                discountOf(quote),
+                quote.totalAmount().amount(),
+                null,
+                quote.createdAt(),
+                quote.updatedAt());
         var items = quote.items().stream()
-            .map(item -> new QuoteItemJpaEntity(
-                item.id(),
-                entity,
-                item.catalogItemId(),
-                item.description(),
-                BigDecimal.valueOf(item.quantity()),
-                item.unitPrice().amount(),
-                item.discountAmount().amount(),
-                item.totalAmount().amount(),
-                null))
-            .toList();
+                .map(item -> new QuoteItemJpaEntity(
+                        item.id(),
+                        entity,
+                        item.catalogItemId(),
+                        item.description(),
+                        BigDecimal.valueOf(item.quantity()),
+                        item.unitPrice().amount(),
+                        item.discountAmount().amount(),
+                        item.totalAmount().amount(),
+                        null))
+                .toList();
         entity.setItems(items);
         return toDomain(repository.save(entity));
-        }
+    }
 
     private Quote toDomain(QuoteJpaEntity entity) {
         var items = entity.getItems().stream()

@@ -2,10 +2,13 @@ package br.com.suaempresa.grafica.adapter.in.web.inventory;
 
 import br.com.suaempresa.grafica.application.inventory.dto.CreateMaterialCommand;
 import br.com.suaempresa.grafica.application.inventory.dto.RegisterInventoryMovementCommand;
+import br.com.suaempresa.grafica.application.inventory.dto.UpdateMaterialCommand;
 import br.com.suaempresa.grafica.application.inventory.usecase.CreateMaterialUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.GetMaterialUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialMovementsUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialsUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.RegisterInventoryMovementUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.UpdateMaterialUseCase;
 import br.com.suaempresa.grafica.domain.inventory.model.InventoryMovement;
 import br.com.suaempresa.grafica.domain.inventory.model.InventoryMovementType;
 import br.com.suaempresa.grafica.domain.inventory.model.Material;
@@ -22,6 +25,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -33,16 +37,22 @@ public class MaterialController {
     private final CreateMaterialUseCase createMaterialUseCase;
     private final GetMaterialUseCase getMaterialUseCase;
     private final ListMaterialsUseCase listMaterialsUseCase;
+    private final UpdateMaterialUseCase updateMaterialUseCase;
+    private final ListMaterialMovementsUseCase listMaterialMovementsUseCase;
     private final RegisterInventoryMovementUseCase registerInventoryMovementUseCase;
 
     public MaterialController(
             CreateMaterialUseCase createMaterialUseCase,
             GetMaterialUseCase getMaterialUseCase,
             ListMaterialsUseCase listMaterialsUseCase,
+            UpdateMaterialUseCase updateMaterialUseCase,
+            ListMaterialMovementsUseCase listMaterialMovementsUseCase,
             RegisterInventoryMovementUseCase registerInventoryMovementUseCase) {
         this.createMaterialUseCase = createMaterialUseCase;
         this.getMaterialUseCase = getMaterialUseCase;
         this.listMaterialsUseCase = listMaterialsUseCase;
+        this.updateMaterialUseCase = updateMaterialUseCase;
+        this.listMaterialMovementsUseCase = listMaterialMovementsUseCase;
         this.registerInventoryMovementUseCase = registerInventoryMovementUseCase;
     }
 
@@ -68,6 +78,17 @@ public class MaterialController {
         return MaterialResponse.from(getMaterialUseCase.execute(materialId));
     }
 
+    @PutMapping("/{materialId}")
+    MaterialResponse update(@PathVariable UUID materialId, @Valid @RequestBody UpdateMaterialRequest request) {
+        return MaterialResponse.from(updateMaterialUseCase.execute(new UpdateMaterialCommand(
+                materialId,
+                request.sku(),
+                request.name(),
+                request.unit(),
+                request.minimumStock(),
+                request.averageCost())));
+    }
+
     @PostMapping("/{materialId}/movements")
     ResponseEntity<InventoryMovementResponse> registerMovement(
             @PathVariable UUID materialId,
@@ -85,6 +106,11 @@ public class MaterialController {
                 .body(InventoryMovementResponse.from(movement));
     }
 
+    @GetMapping("/{materialId}/movements")
+    List<InventoryMovementResponse> listMovements(@PathVariable UUID materialId) {
+        return listMaterialMovementsUseCase.execute(materialId).stream().map(InventoryMovementResponse::from).toList();
+    }
+
     public record CreateMaterialRequest(
             String sku,
             @NotBlank String name,
@@ -92,6 +118,14 @@ public class MaterialController {
             @NotNull @DecimalMin("0.000") BigDecimal minimumStock,
             @NotNull @DecimalMin("0.00") BigDecimal averageCost) {
     }
+
+        public record UpdateMaterialRequest(
+            String sku,
+            @NotBlank String name,
+            @NotBlank String unit,
+            @NotNull @DecimalMin("0.000") BigDecimal minimumStock,
+            @NotNull @DecimalMin("0.00") BigDecimal averageCost) {
+        }
 
     public record RegisterInventoryMovementRequest(
             @NotNull InventoryMovementType type,

@@ -111,6 +111,49 @@ class HttpApiIntegrationTest {
         assertThat(readBody(getResponse).get("document")).isEqualTo("12345678000199");
     }
 
+        @Test
+        void shouldListUpdateAndToggleCustomerActivationViaHttp() throws Exception {
+        var createResponse = postJson(
+            "/api/customers",
+            Map.of(
+                "type", "COMPANY",
+                "name", "Cliente Inicial",
+                "tradeName", "Inicial",
+                "document", "11222333000144"),
+            basicAuthorization());
+
+        var customerId = UUID.fromString(readBody(createResponse).get("id").toString());
+
+        var listResponse = getJson("/api/customers", basicAuthorization());
+        assertThat(listResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readListBody(listResponse)).hasSize(1);
+
+        var updateResponse = putJson(
+            "/api/customers/" + customerId,
+            Map.of(
+                "type", "COMPANY",
+                "name", "Cliente Atualizado",
+                "tradeName", "Atualizado",
+                "document", "11222333000144"),
+            basicAuthorization());
+        assertThat(updateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(updateResponse).get("name")).isEqualTo("Cliente Atualizado");
+
+        var deactivateResponse = patchJson(
+            "/api/customers/" + customerId + "/deactivate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(deactivateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(deactivateResponse).get("active")).isEqualTo(false);
+
+        var activateResponse = patchJson(
+            "/api/customers/" + customerId + "/activate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(activateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(activateResponse).get("active")).isEqualTo(true);
+        }
+
     @Test
     void shouldListRolesAndManageUsersViaHttpWhenAuthenticatedAsAdmin() throws Exception {
         var rolesResponse = getJson("/api/roles", basicAuthorization());
@@ -149,6 +192,56 @@ class HttpApiIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
     }
+
+        @Test
+        void shouldUpdateManageRolesAndToggleUserActivationViaHttpWhenAuthenticatedAsAdmin() throws Exception {
+        var createUserResponse = postJson(
+            "/api/users",
+            Map.of(
+                "name", "Usuario Operacional",
+                "email", "operacao@grafica.local",
+                "password", "operacao123",
+                "roles", java.util.List.of("SALES")),
+            basicAuthorization());
+
+        var userId = UUID.fromString(readBody(createUserResponse).get("id").toString());
+
+        var updateResponse = putJson(
+            "/api/users/" + userId,
+            Map.of(
+                "name", "Usuario Atualizado",
+                "email", "operacao.atualizada@grafica.local"),
+            basicAuthorization());
+        assertThat(updateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(updateResponse).get("email")).isEqualTo("operacao.atualizada@grafica.local");
+
+        var addRoleResponse = postJson(
+            "/api/users/" + userId + "/roles/FINANCE",
+            Map.of(),
+            basicAuthorization());
+        assertThat(addRoleResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(addRoleResponse).get("roles").toString()).contains("FINANCE");
+
+        var deactivateResponse = patchJson(
+            "/api/users/" + userId + "/deactivate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(deactivateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(deactivateResponse).get("active")).isEqualTo(false);
+
+        var activateResponse = patchJson(
+            "/api/users/" + userId + "/activate",
+            Map.of(),
+            basicAuthorization());
+        assertThat(activateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(activateResponse).get("active")).isEqualTo(true);
+
+        var removeRoleResponse = deleteJson(
+            "/api/users/" + userId + "/roles/FINANCE",
+            basicAuthorization());
+        assertThat(removeRoleResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(removeRoleResponse).get("roles").toString()).doesNotContain("FINANCE");
+        }
 
     @Test
     void shouldCreateListAndFetchCatalogItemViaHttp() throws Exception {
@@ -286,6 +379,53 @@ class HttpApiIntegrationTest {
         assertThat(new BigDecimal(persistedMaterial.get("averageCost").toString())).isEqualByComparingTo("0.12");
     }
 
+        @Test
+        void shouldUpdateMaterialAndListMovementsViaHttp() throws Exception {
+        insertProductionUser();
+
+        var createMaterialResponse = postJson(
+            "/api/materials",
+            Map.of(
+                "sku", "PAP-KRAFT",
+                "name", "Papel Kraft",
+                "unit", "SHEET",
+                "minimumStock", 10.000,
+                "averageCost", 1.20),
+            basicAuthorization());
+        var materialId = UUID.fromString(readBody(createMaterialResponse).get("id").toString());
+
+        var updateResponse = putJson(
+            "/api/materials/" + materialId,
+            Map.of(
+                "sku", "PAP-KRAFT-01",
+                "name", "Papel Kraft Atualizado",
+                "unit", "SHEET",
+                "minimumStock", 15.000,
+                "averageCost", 1.40),
+            basicAuthorization());
+        assertThat(updateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var updatedMaterial = readBody(updateResponse);
+        assertThat(updatedMaterial.get("name")).isEqualTo("Papel Kraft Atualizado");
+        assertThat(new BigDecimal(updatedMaterial.get("minimumStock").toString())).isEqualByComparingTo("15.000");
+
+        postJson(
+            "/api/materials/" + materialId + "/movements",
+            Map.of(
+                "type", "IN",
+                "quantity", 5.000,
+                "unitCost", 1.40,
+                "notes", "Carga teste"),
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+        var movementsResponse = getJson(
+            "/api/materials/" + materialId + "/movements",
+            basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+        assertThat(movementsResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var movements = readListBody(movementsResponse);
+        assertThat(movements).hasSize(1);
+        assertThat(movements.getFirst().get("type")).isEqualTo("IN");
+        }
+
     @Test
     void shouldRejectMaterialManagementForSalesProfile() throws Exception {
         insertSalesUser();
@@ -380,6 +520,49 @@ class HttpApiIntegrationTest {
         assertThat(persistedOrder.get("paymentTerms")).isEqualTo("50/50");
         assertThat(((java.util.List<?>) persistedOrder.get("items"))).hasSize(1);
     }
+
+        @Test
+        void shouldListUpdateAndRejectQuoteViaHttp() throws Exception {
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "description", "Orcamento editavel",
+                    "quantity", 1,
+                    "unitPrice", 20.00,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+        var listResponse = getJson("/api/quotes", basicAuthorization());
+        assertThat(listResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readListBody(listResponse)).hasSizeGreaterThanOrEqualTo(1);
+
+        var updateResponse = putJson(
+            "/api/quotes/" + quoteId,
+            Map.of(
+                "customerId", customerId,
+                "items", java.util.List.of(Map.of(
+                    "description", "Orcamento atualizado",
+                    "quantity", 2,
+                    "unitPrice", 25.00,
+                    "discountAmount", 5.00))),
+            basicAuthorization());
+        assertThat(updateResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var updatedQuote = readBody(updateResponse);
+        assertThat(updatedQuote.get("status")).isEqualTo("DRAFT");
+        assertThat(new BigDecimal(updatedQuote.get("totalAmount").toString())).isEqualByComparingTo("45.00");
+
+        postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+        var rejectResponse = patchJson("/api/quotes/" + quoteId + "/reject", Map.of(), basicAuthorization());
+        assertThat(rejectResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(rejectResponse).get("status")).isEqualTo("REJECTED");
+        }
 
         @Test
         void shouldCreateQuoteUsingCatalogItemDefaultsAndExposeCatalogReferenceInOrder() throws Exception {
@@ -714,6 +897,16 @@ class HttpApiIntegrationTest {
         return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 
+    private HttpResponse<String> putJson(String path, Object body, String authorizationHeader) throws Exception {
+        var builder = HttpRequest.newBuilder(baseUri(path))
+                .header("Content-Type", "application/json");
+        if (authorizationHeader != null) {
+            builder.header(AUTHORIZATION, authorizationHeader);
+        }
+        var request = builder.PUT(HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body))).build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
     private HttpResponse<String> patchJson(String path, Object body, String authorizationHeader) throws Exception {
         var builder = HttpRequest.newBuilder(baseUri(path))
                 .header("Content-Type", "application/json");
@@ -721,6 +914,15 @@ class HttpApiIntegrationTest {
             builder.header(AUTHORIZATION, authorizationHeader);
         }
         var request = builder.method("PATCH", HttpRequest.BodyPublishers.ofString(objectMapper.writeValueAsString(body))).build();
+        return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
+    }
+
+    private HttpResponse<String> deleteJson(String path, String authorizationHeader) throws Exception {
+        var builder = HttpRequest.newBuilder(baseUri(path));
+        if (authorizationHeader != null) {
+            builder.header(AUTHORIZATION, authorizationHeader);
+        }
+        var request = builder.DELETE().build();
         return httpClient.send(request, HttpResponse.BodyHandlers.ofString());
     }
 

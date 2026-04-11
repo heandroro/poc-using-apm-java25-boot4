@@ -66,6 +66,26 @@ public final class Material {
         return new Material(id, sku, name, unit, currentStock, minimumStock, averageCost, active, createdAt, updatedAt);
     }
 
+    public Material updateDetails(
+            String newSku,
+            String newName,
+            String newUnit,
+            BigDecimal newMinimumStock,
+            BigDecimal newAverageCost,
+            OffsetDateTime now) {
+        return new Material(
+                id,
+                newSku,
+                newName,
+                newUnit,
+                currentStock,
+                newMinimumStock,
+                newAverageCost,
+                active,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
     public void applyMovement(InventoryMovementType type, BigDecimal quantity, BigDecimal unitCost, OffsetDateTime now) {
         Objects.requireNonNull(type, "type must not be null");
         var normalizedQuantity = requirePositive(quantity, "quantity must be greater than zero");

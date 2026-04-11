@@ -5,21 +5,32 @@ import br.com.suaempresa.grafica.application.catalog.usecase.AddCatalogItemMater
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.ActivateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.DeactivateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.ListCustomersUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.UpdateCustomerUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.CancelReceivableUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.CreateReceivablesForOrderUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.GetReceivableUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.ListReceivablesUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.RegisterReceivablePaymentUseCase;
+import br.com.suaempresa.grafica.application.identity.usecase.ActivateUserUseCase;
+import br.com.suaempresa.grafica.application.identity.usecase.AssignRoleToUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.CreateUserUseCase;
+import br.com.suaempresa.grafica.application.identity.usecase.DeactivateUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.GetUserUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.ListRolesUseCase;
 import br.com.suaempresa.grafica.application.identity.usecase.ListUsersUseCase;
+import br.com.suaempresa.grafica.application.identity.usecase.RemoveRoleFromUserUseCase;
+import br.com.suaempresa.grafica.application.identity.usecase.UpdateUserUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.CreateMaterialUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.GetMaterialUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialMovementsUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialsUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.RegisterInventoryMovementUseCase;
+import br.com.suaempresa.grafica.application.inventory.usecase.UpdateMaterialUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
@@ -29,7 +40,10 @@ import br.com.suaempresa.grafica.application.production.usecase.RegisterProducti
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.ListQuotesUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.RejectQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.UpdateQuoteUseCase;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemMaterialRepository;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
@@ -104,6 +118,26 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    ListCustomersUseCase listCustomersUseCase(CustomerRepository customerRepository) {
+        return new ListCustomersUseCase(customerRepository);
+    }
+
+    @Bean
+    UpdateCustomerUseCase updateCustomerUseCase(CustomerRepository customerRepository, Clock clock) {
+        return new UpdateCustomerUseCase(customerRepository, clock);
+    }
+
+    @Bean
+    ActivateCustomerUseCase activateCustomerUseCase(CustomerRepository customerRepository, Clock clock) {
+        return new ActivateCustomerUseCase(customerRepository, clock);
+    }
+
+    @Bean
+    DeactivateCustomerUseCase deactivateCustomerUseCase(CustomerRepository customerRepository, Clock clock) {
+        return new DeactivateCustomerUseCase(customerRepository, clock);
+    }
+
+    @Bean
     CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase(
             ReceivableRepository receivableRepository,
             OrderRepository orderRepository,
@@ -153,6 +187,34 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    UpdateUserUseCase updateUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+        return new UpdateUserUseCase(userAccountRepository, clock);
+    }
+
+    @Bean
+    ActivateUserUseCase activateUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+        return new ActivateUserUseCase(userAccountRepository, clock);
+    }
+
+    @Bean
+    DeactivateUserUseCase deactivateUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+        return new DeactivateUserUseCase(userAccountRepository, clock);
+    }
+
+    @Bean
+    AssignRoleToUserUseCase assignRoleToUserUseCase(
+            UserAccountRepository userAccountRepository,
+            RoleRepository roleRepository,
+            Clock clock) {
+        return new AssignRoleToUserUseCase(userAccountRepository, roleRepository, clock);
+    }
+
+    @Bean
+    RemoveRoleFromUserUseCase removeRoleFromUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+        return new RemoveRoleFromUserUseCase(userAccountRepository, clock);
+    }
+
+    @Bean
     ListRolesUseCase listRolesUseCase(RoleRepository roleRepository) {
         return new ListRolesUseCase(roleRepository);
     }
@@ -170,6 +232,18 @@ public class ApplicationBeanConfiguration {
     @Bean
     ListMaterialsUseCase listMaterialsUseCase(MaterialRepository materialRepository) {
         return new ListMaterialsUseCase(materialRepository);
+    }
+
+    @Bean
+    UpdateMaterialUseCase updateMaterialUseCase(MaterialRepository materialRepository, Clock clock) {
+        return new UpdateMaterialUseCase(materialRepository, clock);
+    }
+
+    @Bean
+    ListMaterialMovementsUseCase listMaterialMovementsUseCase(
+            MaterialRepository materialRepository,
+            InventoryMovementRepository inventoryMovementRepository) {
+        return new ListMaterialMovementsUseCase(materialRepository, inventoryMovementRepository);
     }
 
     @Bean
@@ -195,6 +269,20 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    ListQuotesUseCase listQuotesUseCase(QuoteRepository quoteRepository) {
+        return new ListQuotesUseCase(quoteRepository);
+    }
+
+    @Bean
+    UpdateQuoteUseCase updateQuoteUseCase(
+            QuoteRepository quoteRepository,
+            CatalogItemRepository catalogItemRepository,
+            CustomerRepository customerRepository,
+            Clock clock) {
+        return new UpdateQuoteUseCase(quoteRepository, catalogItemRepository, customerRepository, clock);
+    }
+
+    @Bean
     SendQuoteUseCase sendQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
         return new SendQuoteUseCase(quoteRepository, clock);
     }
@@ -202,6 +290,11 @@ public class ApplicationBeanConfiguration {
     @Bean
     ApproveQuoteUseCase approveQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
         return new ApproveQuoteUseCase(quoteRepository, clock);
+    }
+
+    @Bean
+    RejectQuoteUseCase rejectQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
+        return new RejectQuoteUseCase(quoteRepository, clock);
     }
 
     @Bean

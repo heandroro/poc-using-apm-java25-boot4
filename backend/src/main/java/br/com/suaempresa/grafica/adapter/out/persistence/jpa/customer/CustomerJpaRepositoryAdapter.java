@@ -3,6 +3,7 @@ package br.com.suaempresa.grafica.adapter.out.persistence.jpa.customer;
 import br.com.suaempresa.grafica.domain.customer.model.Customer;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.shared.DocumentNumber;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -28,9 +29,19 @@ public class CustomerJpaRepositoryAdapter implements CustomerRepository {
     }
 
     @Override
+    public List<Customer> findAll() {
+        return repository.findAll().stream().map(this::toDomain).toList();
+    }
+
+    @Override
     public Customer save(Customer customer) {
         var saved = repository.save(toEntity(customer));
         return toDomain(saved);
+    }
+
+    @Override
+    public Customer update(Customer customer) {
+        return save(customer);
     }
 
     private CustomerJpaEntity toEntity(Customer customer) {

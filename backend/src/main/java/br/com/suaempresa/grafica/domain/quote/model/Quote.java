@@ -61,6 +61,31 @@ public final class Quote {
         updatedAt = now;
     }
 
+    public void reject(OffsetDateTime now) {
+        if (status != QuoteStatus.SENT) {
+            throw new IllegalStateException("only sent quotes can be rejected");
+        }
+        status = QuoteStatus.REJECTED;
+        updatedAt = now;
+    }
+
+    public Quote update(UUID newCustomerId, List<QuoteItem> newItems, OffsetDateTime now) {
+        if (status != QuoteStatus.DRAFT) {
+            throw new IllegalStateException("only draft quotes can be updated");
+        }
+        if (newItems == null || newItems.isEmpty()) {
+            throw new IllegalArgumentException("quote must contain at least one item");
+        }
+        return new Quote(
+                id,
+                newCustomerId,
+                createdBy,
+                status,
+                newItems,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
     public UUID id() {
         return id;
     }

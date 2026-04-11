@@ -104,6 +104,47 @@ public class JdbcUserAccountRepositoryAdapter implements UserAccountRepository {
         return findById(userAccount.id()).orElseThrow();
     }
 
+    @Override
+    @Transactional
+    public UserAccount update(UserAccount userAccount) {
+        jdbcTemplate.update(
+                """
+                update users
+                set name = ?, email = ?, password_hash = ?, active = ?, updated_at = ?
+                where id = ?
+                """,
+                userAccount.name(),
+                userAccount.email(),
+                userAccount.passwordHash(),
+                userAccount.active(),
+                userAccount.updatedAt(),
+                userAccount.id());
+
+        jdbcTemplate.update(
+                """
+                delete from user_roles
+                where user_id = ?
+                """,
+                userAccount.id());
+
+        var rolesByCode = roleRepository.findByCodes(userAccount.roles());
+        for (var roleCode : userAccount.roles()) {
+            var role = rolesByCode.get(roleCode);
+            if (role == null) {
+                throw new IllegalStateException("role not found: " + roleCode);
+            }
+            jdbcTemplate.update(
+                    """
+                    insert into user_roles (user_id, role_id)
+                    values (?, ?)
+                    """,
+                    userAccount.id(),
+                    role.id());
+        }
+
+        return findById(userAccount.id()).orElseThrow();
+    }
+
     private Set<RoleCode> loadRoles(UUID userId) {
         return new LinkedHashSet<>(jdbcTemplate.query(
                 """

@@ -60,6 +60,46 @@ public final class UserAccount {
         return new UserAccount(id, name, email, passwordHash, roles, active, createdAt, updatedAt);
     }
 
+    public UserAccount updateProfile(String newName, String newEmail, OffsetDateTime now) {
+        return new UserAccount(
+                id,
+                newName,
+                newEmail,
+                passwordHash,
+                roles,
+                active,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
+    public UserAccount withRoles(Set<RoleCode> newRoles, OffsetDateTime now) {
+        return new UserAccount(
+                id,
+                name,
+                email,
+                passwordHash,
+                newRoles,
+                active,
+                createdAt,
+                Objects.requireNonNull(now, "now must not be null"));
+    }
+
+    public void deactivate(OffsetDateTime now) {
+        if (!active) {
+            throw new IllegalStateException("user is already inactive");
+        }
+        active = false;
+        updatedAt = Objects.requireNonNull(now, "now must not be null");
+    }
+
+    public void activate(OffsetDateTime now) {
+        if (active) {
+            throw new IllegalStateException("user is already active");
+        }
+        active = true;
+        updatedAt = Objects.requireNonNull(now, "now must not be null");
+    }
+
     public UUID id() {
         return id;
     }

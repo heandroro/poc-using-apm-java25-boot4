@@ -88,11 +88,16 @@ public class JdbcMaterialRepositoryAdapter implements MaterialRepository {
         jdbcTemplate.update(
                 """
                 update materials
-                set current_stock = ?, average_cost = ?, updated_at = ?
+                set sku = ?, name = ?, unit = ?, current_stock = ?, minimum_stock = ?, average_cost = ?, active = ?, updated_at = ?
                 where id = ?
                 """,
+                material.sku(),
+                material.name(),
+                material.unit(),
                 material.currentStock(),
+                material.minimumStock(),
                 material.averageCost(),
+                material.active(),
                 material.updatedAt(),
                 material.id());
         return findById(material.id()).orElseThrow();

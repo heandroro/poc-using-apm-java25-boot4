@@ -84,16 +84,16 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.0.7`: autenticacao em banco e autorizacao por perfil
 - `v0.0.8`: administracao de usuarios e perfis
 - `v0.0.9`: materiais e movimentacao inicial de estoque
+- `v0.1.0`: CRUD inicial de catalog items com autorizacao coerente com vendas e administracao
+- `v0.1.1`: composicao de catalog items por materiais e consulta de estrutura de consumo
+- `v0.1.2`: integracao de catalog items aos fluxos de quote e order
+- `v0.1.3`: criacao e acompanhamento basico de production jobs
+- `v0.1.4`: apontamento de producao com consumo automatico de material e baixa de estoque
+- `v0.1.5`: receivables com geracao inicial por pedido e registro de pagamento
+- `v0.1.6`: operacoes faltantes de customers, materials, users e quotes previstas na V1 documentada
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.1.0`: implementar `catalog_items` com CRUD inicial e autorizacao coerente com vendas/administracao.
-2. `v0.1.1`: implementar composicao `catalog_item_materials` e consulta de estrutura de consumo por item.
-3. `v0.1.2`: integrar `catalog_items` aos fluxos de quote e order, incluindo leitura de item de catalogo nos itens comerciais.
-4. `v0.1.3`: implementar `production_jobs` e `production_job_items` com criacao e acompanhamento basico.
-5. `v0.1.4`: implementar apontamento de producao com consumo de material e baixa de estoque vinculada a ordem/producao.
-6. `v0.1.5`: implementar `receivables` com geracao inicial por pedido e registro de pagamento.
-7. `v0.1.6`: completar operacoes faltantes de customers, materials, users e quotes previstas na V1 documentada.
-8. `v0.1.7`: consolidar testes de integracao dos fluxos ponta a ponta e revisar documentacao final da V1.
+1. `v0.1.7`: consolidar testes de integracao dos fluxos ponta a ponta e revisar documentacao final da V1.
 
 Enquanto nao houver bloqueio, a finalizacao de cada uma dessas versoes deve disparar automaticamente a abertura e execucao da etapa seguinte.

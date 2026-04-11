@@ -9,4 +9,8 @@ public interface SpringDataQuoteJpaRepository extends JpaRepository<QuoteJpaEnti
     @Override
     @EntityGraph(attributePaths = "items")
     java.util.Optional<QuoteJpaEntity> findById(UUID id);
+
+    @Override
+    @EntityGraph(attributePaths = "items")
+    java.util.List<QuoteJpaEntity> findAll();
 }

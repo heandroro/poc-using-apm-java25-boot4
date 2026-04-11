@@ -14,4 +14,6 @@ public interface UserAccountRepository {
     List<UserAccount> findAll();
 
     UserAccount save(UserAccount userAccount);
+
+    UserAccount update(UserAccount userAccount);
 }
