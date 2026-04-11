@@ -55,6 +55,7 @@ import br.com.suaempresa.grafica.application.production.usecase.RegisterProducti
 import br.com.suaempresa.grafica.application.production.usecase.StartProductionJobUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.ExpireQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ListQuotesUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.RejectQuoteUseCase;
@@ -352,6 +353,11 @@ public class ApplicationBeanConfiguration {
     @Bean
     ApproveQuoteUseCase approveQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
         return new ApproveQuoteUseCase(quoteRepository, clock);
+    }
+
+    @Bean
+    ExpireQuoteUseCase expireQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
+        return new ExpireQuoteUseCase(quoteRepository, clock);
     }
 
     @Bean

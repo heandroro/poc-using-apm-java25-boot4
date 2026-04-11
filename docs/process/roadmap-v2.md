@@ -26,7 +26,8 @@ Organizar a segunda etapa do produto a partir da base validada da V1, focando no
 - `v0.2.2` concluida com operacoes administrativas de catalog items
 - `v0.2.3` concluida com pedidos administrativos basicos
 - `v0.2.4` concluida com o ciclo operacional explicito de pedidos e producao
-- proxima etapa ativa: `v0.2.5`
+- `v0.2.5` concluida com expiracao de quotes, autorizacao refinada e regressao final
+- roadmap da V2 encerrado
 
 ## Escopo previsto por etapa
 

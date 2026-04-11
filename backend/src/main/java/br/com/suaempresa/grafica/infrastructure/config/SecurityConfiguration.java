@@ -3,6 +3,7 @@ package br.com.suaempresa.grafica.infrastructure.config;
 import java.util.UUID;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -27,6 +28,10 @@ public class SecurityConfiguration {
                         .requestMatchers("/api/users/**", "/api/roles/**").hasRole("ADMIN")
                         .requestMatchers("/api/catalog-items/**").hasAnyRole("ADMIN", "SALES")
                         .requestMatchers("/api/materials/**").hasAnyRole("ADMIN", "PRODUCTION")
+                        .requestMatchers(HttpMethod.POST, "/api/orders").hasAnyRole("ADMIN", "SALES")
+                        .requestMatchers(HttpMethod.PATCH, "/api/orders/*/approve", "/api/orders/*/cancel").hasAnyRole("ADMIN", "SALES")
+                        .requestMatchers(HttpMethod.PATCH, "/api/orders/*/mark-ready").hasAnyRole("ADMIN", "PRODUCTION")
+                        .requestMatchers(HttpMethod.PATCH, "/api/orders/*/deliver").hasAnyRole("ADMIN", "SALES")
                         .requestMatchers("/api/production-jobs/**").hasAnyRole("ADMIN", "PRODUCTION")
                         .requestMatchers("/api/receivables/**").hasAnyRole("ADMIN", "FINANCE")
                         .requestMatchers("/api/customers/**", "/api/quotes/**").hasAnyRole("ADMIN", "SALES")

@@ -4,6 +4,7 @@
 
 - `DRAFT -> SENT`
 - `SENT -> APPROVED`
+- `SENT -> EXPIRED`
 - `SENT -> REJECTED`
 
 ## Orders

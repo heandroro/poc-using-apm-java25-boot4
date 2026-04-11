@@ -51,6 +51,7 @@
 - `PUT /api/quotes/{id}`
 - `PATCH /api/quotes/{id}/send`
 - `PATCH /api/quotes/{id}/approve`
+- `PATCH /api/quotes/{id}/expire`
 - `PATCH /api/quotes/{id}/reject`
 - `POST /api/quotes/{id}/convert-to-order`
 

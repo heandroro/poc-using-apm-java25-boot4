@@ -97,9 +97,12 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.2.2`: operacoes administrativas de catalog items com update e ativacao/desativacao
 - `v0.2.3`: pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento
 - `v0.2.4`: ciclo operacional explicito de pedido e producao com start, pause, finish, ready e deliver
+- `v0.2.5`: expiracao de quotes, endurecimento de autorizacao por perfil e regressao final da V2
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
+- Nenhuma etapa pendente no roadmap atual da V2.
 
 Enquanto nao houver novo escopo definido, a `v0.2.0` representa a abertura formal da V2 a partir da base validada da `v0.1.7`.
+
+Com a publicacao da `v0.2.5`, a V2 fica encerrada na base atual.

@@ -69,6 +69,14 @@ public final class Quote {
         updatedAt = now;
     }
 
+    public void expire(OffsetDateTime now) {
+        if (status != QuoteStatus.SENT) {
+            throw new IllegalStateException("only sent quotes can be expired");
+        }
+        status = QuoteStatus.EXPIRED;
+        updatedAt = now;
+    }
+
     public Quote update(UUID newCustomerId, List<QuoteItem> newItems, OffsetDateTime now) {
         if (status != QuoteStatus.DRAFT) {
             throw new IllegalStateException("only draft quotes can be updated");

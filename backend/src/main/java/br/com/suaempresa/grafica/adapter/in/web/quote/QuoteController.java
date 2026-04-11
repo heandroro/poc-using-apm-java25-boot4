@@ -8,6 +8,7 @@ import br.com.suaempresa.grafica.application.quote.dto.CreateQuoteItemCommand;
 import br.com.suaempresa.grafica.application.quote.dto.UpdateQuoteCommand;
 import br.com.suaempresa.grafica.application.quote.usecase.ApproveQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.CreateQuoteUseCase;
+import br.com.suaempresa.grafica.application.quote.usecase.ExpireQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.GetQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.ListQuotesUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.RejectQuoteUseCase;
@@ -52,6 +53,7 @@ public class QuoteController {
     private final GetCatalogItemUseCase getCatalogItemUseCase;
     private final SendQuoteUseCase sendQuoteUseCase;
     private final ApproveQuoteUseCase approveQuoteUseCase;
+        private final ExpireQuoteUseCase expireQuoteUseCase;
         private final RejectQuoteUseCase rejectQuoteUseCase;
         private final UpdateQuoteUseCase updateQuoteUseCase;
     private final ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase;
@@ -63,6 +65,7 @@ public class QuoteController {
             GetCatalogItemUseCase getCatalogItemUseCase,
             SendQuoteUseCase sendQuoteUseCase,
             ApproveQuoteUseCase approveQuoteUseCase,
+            ExpireQuoteUseCase expireQuoteUseCase,
                         RejectQuoteUseCase rejectQuoteUseCase,
                         UpdateQuoteUseCase updateQuoteUseCase,
             ConvertQuoteToOrderUseCase convertQuoteToOrderUseCase) {
@@ -72,6 +75,7 @@ public class QuoteController {
         this.getCatalogItemUseCase = getCatalogItemUseCase;
         this.sendQuoteUseCase = sendQuoteUseCase;
         this.approveQuoteUseCase = approveQuoteUseCase;
+        this.expireQuoteUseCase = expireQuoteUseCase;
                 this.rejectQuoteUseCase = rejectQuoteUseCase;
                 this.updateQuoteUseCase = updateQuoteUseCase;
         this.convertQuoteToOrderUseCase = convertQuoteToOrderUseCase;
@@ -129,6 +133,11 @@ public class QuoteController {
     QuoteResponse approve(@PathVariable UUID quoteId) {
         return toQuoteResponse(approveQuoteUseCase.execute(quoteId));
     }
+
+        @PatchMapping("/{quoteId}/expire")
+        QuoteResponse expire(@PathVariable UUID quoteId) {
+                return toQuoteResponse(expireQuoteUseCase.execute(quoteId));
+        }
 
         @PatchMapping("/{quoteId}/reject")
         QuoteResponse reject(@PathVariable UUID quoteId) {

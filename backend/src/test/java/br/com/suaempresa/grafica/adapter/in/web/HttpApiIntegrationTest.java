@@ -751,6 +751,41 @@ class HttpApiIntegrationTest {
         }
 
         @Test
+        void shouldExpireQuoteAndBlockFurtherCommercialFlowViaHttp() throws Exception {
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createQuoteResponse = postJson(
+            "/api/quotes",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "items", java.util.List.of(Map.of(
+                    "description", "Orcamento expiravel",
+                    "quantity", 1,
+                    "unitPrice", 80.00,
+                    "discountAmount", 0.00))),
+            basicAuthorization());
+        var quoteId = UUID.fromString(readBody(createQuoteResponse).get("id").toString());
+
+        var sendResponse = postJson("/api/quotes/" + quoteId + "/send", Map.of(), basicAuthorization());
+        assertThat(sendResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+
+        var expireResponse = patchJson("/api/quotes/" + quoteId + "/expire", Map.of(), basicAuthorization());
+        assertThat(expireResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(expireResponse).get("status")).isEqualTo("EXPIRED");
+
+        var approveResponse = postJson("/api/quotes/" + quoteId + "/approve", Map.of(), basicAuthorization());
+        assertThat(approveResponse.statusCode()).isEqualTo(HttpStatus.CONFLICT.value());
+
+        var convertResponse = postJson(
+            "/api/quotes/" + quoteId + "/convert-to-order",
+            Map.of("paymentTerms", "boleto"),
+            basicAuthorization());
+        assertThat(convertResponse.statusCode()).isEqualTo(HttpStatus.CONFLICT.value());
+        }
+
+        @Test
         void shouldCreateQuoteUsingCatalogItemDefaultsAndExposeCatalogReferenceInOrder() throws Exception {
         var customerId = UUID.randomUUID();
         insertCustomer(customerId);
@@ -1068,6 +1103,83 @@ class HttpApiIntegrationTest {
 
         assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
         }
+
+    @Test
+    void shouldRejectOrderApprovalForFinanceProfile() throws Exception {
+    insertFinanceUser();
+
+    var customerId = UUID.randomUUID();
+    insertCustomer(customerId);
+
+    var createOrderResponse = postJson(
+        "/api/orders",
+        Map.of(
+            "customerId", customerId,
+            "createdBy", ADMIN_USER_ID,
+            "paymentTerms", "boleto",
+            "items", java.util.List.of(Map.of(
+                "description", "Pedido restrito",
+                "quantity", 1,
+                "unitPrice", 30.00,
+                "discountAmount", 0.00))),
+        basicAuthorization());
+    var orderId = UUID.fromString(readBody(createOrderResponse).get("id").toString());
+
+    var response = patchJson(
+        "/api/orders/" + orderId + "/approve",
+        Map.of(),
+        basicAuthorization(FINANCE_EMAIL, FINANCE_PASSWORD));
+
+    assertThat(response.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    }
+
+    @Test
+    void shouldRejectOperationalOrderTransitionsForUnauthorizedProfiles() throws Exception {
+    insertSalesUser();
+    insertProductionUser();
+
+    var customerId = UUID.randomUUID();
+    insertCustomer(customerId);
+
+    var createOrderResponse = postJson(
+        "/api/orders",
+        Map.of(
+            "customerId", customerId,
+            "createdBy", ADMIN_USER_ID,
+            "paymentTerms", "pix",
+            "items", java.util.List.of(Map.of(
+                "description", "Pedido operacional",
+                "quantity", 1,
+                "unitPrice", 40.00,
+                "discountAmount", 0.00))),
+        basicAuthorization());
+    var orderId = UUID.fromString(readBody(createOrderResponse).get("id").toString());
+
+    patchJson("/api/orders/" + orderId + "/approve", Map.of(), basicAuthorization());
+
+    var createProductionJobResponse = postJson(
+        "/api/production-jobs",
+        Map.of("orderId", orderId),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    var productionJobId = UUID.fromString(readBody(createProductionJobResponse).get("id").toString());
+
+    patchJson(
+        "/api/production-jobs/" + productionJobId + "/start",
+        Map.of(),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+
+    var markReadyResponse = patchJson(
+        "/api/orders/" + orderId + "/mark-ready",
+        Map.of(),
+        basicAuthorization(SALES_EMAIL, SALES_PASSWORD));
+    assertThat(markReadyResponse.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+
+    var deliverResponse = patchJson(
+        "/api/orders/" + orderId + "/deliver",
+        Map.of(),
+        basicAuthorization(PRODUCTION_EMAIL, PRODUCTION_PASSWORD));
+    assertThat(deliverResponse.statusCode()).isEqualTo(HttpStatus.FORBIDDEN.value());
+    }
 
     @Test
     void shouldCreateReceivablesAndRegisterPaymentsViaHttpWhenAuthenticatedAsFinance() throws Exception {
