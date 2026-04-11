@@ -39,7 +39,11 @@ import br.com.suaempresa.grafica.application.inventory.usecase.ListMaterialsUseC
 import br.com.suaempresa.grafica.application.inventory.usecase.RegisterInventoryMovementUseCase;
 import br.com.suaempresa.grafica.application.inventory.usecase.UpdateMaterialUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.ConvertQuoteToOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.ApproveOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.CancelOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.CreateOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.ListOrdersUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.CreateProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.GetProductionJobUseCase;
 import br.com.suaempresa.grafica.application.production.usecase.ListProductionJobsUseCase;
@@ -359,8 +363,32 @@ public class ApplicationBeanConfiguration {
     }
 
     @Bean
+    CreateOrderUseCase createOrderUseCase(
+            OrderRepository orderRepository,
+            CatalogItemRepository catalogItemRepository,
+            CustomerRepository customerRepository,
+            Clock clock) {
+        return new CreateOrderUseCase(orderRepository, catalogItemRepository, customerRepository, clock);
+    }
+
+    @Bean
     GetOrderUseCase getOrderUseCase(OrderRepository orderRepository) {
         return new GetOrderUseCase(orderRepository);
+    }
+
+    @Bean
+    ListOrdersUseCase listOrdersUseCase(OrderRepository orderRepository) {
+        return new ListOrdersUseCase(orderRepository);
+    }
+
+    @Bean
+    ApproveOrderUseCase approveOrderUseCase(OrderRepository orderRepository, Clock clock) {
+        return new ApproveOrderUseCase(orderRepository, clock);
+    }
+
+    @Bean
+    CancelOrderUseCase cancelOrderUseCase(OrderRepository orderRepository, Clock clock) {
+        return new CancelOrderUseCase(orderRepository, clock);
     }
 
     @Bean

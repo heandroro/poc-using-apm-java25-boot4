@@ -65,6 +65,29 @@ public final class Order {
             now);
     }
 
+    public static Order createDirect(
+            UUID customerId,
+            UUID createdBy,
+            LocalDate dueDate,
+            String paymentTerms,
+            List<OrderItem> items,
+            OffsetDateTime now) {
+        if (items == null || items.isEmpty()) {
+            throw new IllegalArgumentException("order must contain at least one item");
+        }
+        return new Order(
+                UUID.randomUUID(),
+                customerId,
+                null,
+                createdBy,
+                OrderStatus.DRAFT,
+                dueDate,
+                paymentTerms,
+                items,
+                now,
+                now);
+    }
+
     public static Order restore(
             UUID id,
             UUID customerId,
@@ -84,6 +107,14 @@ public final class Order {
             throw new IllegalStateException("only draft orders can be approved");
         }
         status = OrderStatus.APPROVED;
+        updatedAt = now;
+    }
+
+    public void cancel(OffsetDateTime now) {
+        if (status != OrderStatus.DRAFT && status != OrderStatus.APPROVED) {
+            throw new IllegalStateException("only draft or approved orders can be cancelled");
+        }
+        status = OrderStatus.CANCELLED;
         updatedAt = now;
     }
 

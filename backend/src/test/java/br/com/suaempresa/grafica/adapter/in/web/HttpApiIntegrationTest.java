@@ -666,6 +666,48 @@ class HttpApiIntegrationTest {
     }
 
         @Test
+        void shouldCreateListApproveAndCancelOrderViaHttp() throws Exception {
+        var customerId = UUID.randomUUID();
+        insertCustomer(customerId);
+
+        var createOrderResponse = postJson(
+            "/api/orders",
+            Map.of(
+                "customerId", customerId,
+                "createdBy", ADMIN_USER_ID,
+                "dueDate", "2026-05-15",
+                "paymentTerms", "boleto",
+                "items", java.util.List.of(Map.of(
+                    "description", "Pedido direto",
+                    "quantity", 3,
+                    "unitPrice", 35.00,
+                    "discountAmount", 5.00))),
+            basicAuthorization());
+        assertThat(createOrderResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var createdOrder = readBody(createOrderResponse);
+        var orderId = UUID.fromString(createdOrder.get("id").toString());
+        assertThat(createdOrder.get("status")).isEqualTo("DRAFT");
+
+        var listOrdersResponse = getJson("/api/orders", basicAuthorization());
+        assertThat(listOrdersResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readListBody(listOrdersResponse)).hasSizeGreaterThanOrEqualTo(1);
+
+        var approveOrderResponse = patchJson(
+            "/api/orders/" + orderId + "/approve",
+            Map.of(),
+            basicAuthorization());
+        assertThat(approveOrderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(approveOrderResponse).get("status")).isEqualTo("APPROVED");
+
+        var cancelOrderResponse = patchJson(
+            "/api/orders/" + orderId + "/cancel",
+            Map.of(),
+            basicAuthorization());
+        assertThat(cancelOrderResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readBody(cancelOrderResponse).get("status")).isEqualTo("CANCELLED");
+        }
+
+        @Test
         void shouldListUpdateAndRejectQuoteViaHttp() throws Exception {
         var customerId = UUID.randomUUID();
         insertCustomer(customerId);

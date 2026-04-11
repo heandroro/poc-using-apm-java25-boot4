@@ -13,4 +13,8 @@ public interface SpringDataOrderJpaRepository extends JpaRepository<OrderJpaEnti
 
     @EntityGraph(attributePaths = "items")
     Optional<OrderJpaEntity> findByQuoteId(UUID quoteId);
+
+    @Override
+    @EntityGraph(attributePaths = "items")
+    java.util.List<OrderJpaEntity> findAll();
 }

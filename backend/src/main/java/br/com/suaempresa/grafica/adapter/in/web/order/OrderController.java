@@ -1,18 +1,32 @@
 package br.com.suaempresa.grafica.adapter.in.web.order;
 
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
+import br.com.suaempresa.grafica.application.order.dto.CreateOrderCommand;
+import br.com.suaempresa.grafica.application.order.dto.CreateOrderItemCommand;
+import br.com.suaempresa.grafica.application.order.usecase.ApproveOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.CancelOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.CreateOrderUseCase;
 import br.com.suaempresa.grafica.application.order.usecase.GetOrderUseCase;
+import br.com.suaempresa.grafica.application.order.usecase.ListOrdersUseCase;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.order.model.Order;
 import br.com.suaempresa.grafica.domain.order.model.OrderItem;
 import br.com.suaempresa.grafica.domain.order.model.OrderStatus;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,17 +34,81 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/orders")
 public class OrderController {
 
+    private final CreateOrderUseCase createOrderUseCase;
     private final GetOrderUseCase getOrderUseCase;
+    private final ListOrdersUseCase listOrdersUseCase;
+    private final ApproveOrderUseCase approveOrderUseCase;
+    private final CancelOrderUseCase cancelOrderUseCase;
     private final GetCatalogItemUseCase getCatalogItemUseCase;
 
-    public OrderController(GetOrderUseCase getOrderUseCase, GetCatalogItemUseCase getCatalogItemUseCase) {
+    public OrderController(
+            CreateOrderUseCase createOrderUseCase,
+            GetOrderUseCase getOrderUseCase,
+            ListOrdersUseCase listOrdersUseCase,
+            ApproveOrderUseCase approveOrderUseCase,
+            CancelOrderUseCase cancelOrderUseCase,
+            GetCatalogItemUseCase getCatalogItemUseCase) {
+        this.createOrderUseCase = createOrderUseCase;
         this.getOrderUseCase = getOrderUseCase;
+        this.listOrdersUseCase = listOrdersUseCase;
+        this.approveOrderUseCase = approveOrderUseCase;
+        this.cancelOrderUseCase = cancelOrderUseCase;
         this.getCatalogItemUseCase = getCatalogItemUseCase;
+    }
+
+    @PostMapping
+    ResponseEntity<OrderResponse> create(@Valid @RequestBody CreateOrderRequest request) {
+        var order = createOrderUseCase.execute(new CreateOrderCommand(
+                request.customerId(),
+                request.createdBy(),
+                request.dueDate(),
+                request.paymentTerms(),
+                request.items().stream()
+                        .map(item -> new CreateOrderItemCommand(
+                                item.catalogItemId(),
+                                item.description(),
+                                item.quantity(),
+                                item.unitPrice(),
+                                item.discountAmount()))
+                        .toList()));
+        return ResponseEntity.created(java.net.URI.create("/api/orders/" + order.id()))
+                .body(toOrderResponse(order));
+    }
+
+    @GetMapping
+    List<OrderResponse> list() {
+        return listOrdersUseCase.execute().stream().map(this::toOrderResponse).toList();
     }
 
     @GetMapping("/{orderId}")
     OrderResponse getById(@PathVariable UUID orderId) {
         return toOrderResponse(getOrderUseCase.execute(orderId));
+    }
+
+    @PatchMapping("/{orderId}/approve")
+    OrderResponse approve(@PathVariable UUID orderId) {
+        return toOrderResponse(approveOrderUseCase.execute(orderId));
+    }
+
+    @PatchMapping("/{orderId}/cancel")
+    OrderResponse cancel(@PathVariable UUID orderId) {
+        return toOrderResponse(cancelOrderUseCase.execute(orderId));
+    }
+
+    public record CreateOrderRequest(
+            @NotNull UUID customerId,
+            @NotNull UUID createdBy,
+            LocalDate dueDate,
+            String paymentTerms,
+            @NotEmpty List<@Valid CreateOrderItemRequest> items) {
+    }
+
+    public record CreateOrderItemRequest(
+            UUID catalogItemId,
+            String description,
+            int quantity,
+            BigDecimal unitPrice,
+            @DecimalMin("0.00") BigDecimal discountAmount) {
     }
 
     public record OrderResponse(

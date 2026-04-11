@@ -5,6 +5,7 @@ import br.com.suaempresa.grafica.domain.order.model.OrderItem;
 import br.com.suaempresa.grafica.domain.order.port.OrderRepository;
 import br.com.suaempresa.grafica.domain.shared.Money;
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.stereotype.Repository;
@@ -27,6 +28,11 @@ public class OrderJpaRepositoryAdapter implements OrderRepository {
     public Optional<Order> findByQuoteId(UUID quoteId) {
         return repository.findByQuoteId(quoteId).map(this::toDomain);
     }
+
+        @Override
+        public List<Order> findAll() {
+                return repository.findAll().stream().map(this::toDomain).toList();
+        }
 
     @Override
     public Order save(Order order) {

@@ -24,7 +24,8 @@ Organizar a segunda etapa do produto a partir da base validada da V1, focando no
 - `v0.2.0` publicada com o kickoff da V2
 - `v0.2.1` concluida com suporte a enderecos de clientes
 - `v0.2.2` concluida com operacoes administrativas de catalog items
-- proxima etapa ativa: `v0.2.3`
+- `v0.2.3` concluida com pedidos administrativos basicos
+- proxima etapa ativa: `v0.2.4`
 
 ## Escopo previsto por etapa
 

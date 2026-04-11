@@ -56,7 +56,11 @@
 
 ### Orders
 
+- `POST /api/orders`
+- `GET /api/orders`
 - `GET /api/orders/{id}`
+- `PATCH /api/orders/{id}/approve`
+- `PATCH /api/orders/{id}/cancel`
 
 Observacao: na V1 o pedido e originado pela conversao de um orcamento aprovado via `POST /api/quotes/{id}/convert-to-order`.
 
