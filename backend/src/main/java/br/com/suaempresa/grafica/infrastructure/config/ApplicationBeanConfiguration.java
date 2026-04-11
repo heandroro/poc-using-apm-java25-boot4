@@ -6,11 +6,15 @@ import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCa
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemMaterialsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.ActivateCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.CreateCustomerUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.DeactivateCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.DeleteCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.GetCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.ListCustomerAddressesUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.ListCustomersUseCase;
 import br.com.suaempresa.grafica.application.customer.usecase.UpdateCustomerUseCase;
+import br.com.suaempresa.grafica.application.customer.usecase.UpdateCustomerAddressUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.CancelReceivableUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.CreateReceivablesForOrderUseCase;
 import br.com.suaempresa.grafica.application.finance.usecase.GetReceivableUseCase;
@@ -46,6 +50,7 @@ import br.com.suaempresa.grafica.application.quote.usecase.SendQuoteUseCase;
 import br.com.suaempresa.grafica.application.quote.usecase.UpdateQuoteUseCase;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemRepository;
 import br.com.suaempresa.grafica.domain.catalog.port.CatalogItemMaterialRepository;
+import br.com.suaempresa.grafica.domain.customer.port.CustomerAddressRepository;
 import br.com.suaempresa.grafica.domain.customer.port.CustomerRepository;
 import br.com.suaempresa.grafica.domain.finance.port.ReceivableRepository;
 import br.com.suaempresa.grafica.domain.identity.port.RoleRepository;
@@ -135,6 +140,36 @@ public class ApplicationBeanConfiguration {
     @Bean
     DeactivateCustomerUseCase deactivateCustomerUseCase(CustomerRepository customerRepository, Clock clock) {
         return new DeactivateCustomerUseCase(customerRepository, clock);
+    }
+
+    @Bean
+    CreateCustomerAddressUseCase createCustomerAddressUseCase(
+            CustomerRepository customerRepository,
+            CustomerAddressRepository customerAddressRepository,
+            Clock clock) {
+        return new CreateCustomerAddressUseCase(customerRepository, customerAddressRepository, clock);
+    }
+
+    @Bean
+    UpdateCustomerAddressUseCase updateCustomerAddressUseCase(
+            CustomerRepository customerRepository,
+            CustomerAddressRepository customerAddressRepository,
+            Clock clock) {
+        return new UpdateCustomerAddressUseCase(customerRepository, customerAddressRepository, clock);
+    }
+
+    @Bean
+    DeleteCustomerAddressUseCase deleteCustomerAddressUseCase(
+            CustomerRepository customerRepository,
+            CustomerAddressRepository customerAddressRepository) {
+        return new DeleteCustomerAddressUseCase(customerRepository, customerAddressRepository);
+    }
+
+    @Bean
+    ListCustomerAddressesUseCase listCustomerAddressesUseCase(
+            CustomerRepository customerRepository,
+            CustomerAddressRepository customerAddressRepository) {
+        return new ListCustomerAddressesUseCase(customerRepository, customerAddressRepository);
     }
 
     @Bean

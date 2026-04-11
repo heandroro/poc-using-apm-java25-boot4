@@ -19,6 +19,12 @@ Organizar a segunda etapa do produto a partir da base validada da V1, focando no
 5. `v0.2.4`: fechamento do ciclo operacional de pedidos e producao.
 6. `v0.2.5`: endurecimento de regras, autorizacao e regressao da V2.
 
+## Estado atual
+
+- `v0.2.0` publicada com o kickoff da V2
+- `v0.2.1` concluida com suporte a enderecos de clientes
+- proxima etapa ativa: `v0.2.2`
+
 ## Escopo previsto por etapa
 
 ### v0.2.1

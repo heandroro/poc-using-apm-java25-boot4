@@ -93,61 +93,16 @@ Padronizar a forma como novas etapas do projeto sao abertas, desenvolvidas, vali
 - `v0.1.6`: operacoes faltantes de customers, materials, users e quotes previstas na V1 documentada
 - `v0.1.7`: consolidacao dos testes ponta a ponta e revisao da documentacao final da V1
 - `v0.2.0`: abertura da V2 com alinhamento de versionamento e roadmap incremental
+- `v0.2.1`: enderecos de clientes com CRUD basico e cobertura HTTP
 
 ## Roadmap restante com execucao automatica
 
-1. `v0.2.1`: implementar enderecos de clientes com CRUD e validacoes de consistencia.
-2. `v0.2.2`: completar operacoes administrativas de catalog items, incluindo update e ativacao/desativacao.
-3. `v0.2.3`: expandir pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento.
-4. `v0.2.4`: fechar o ciclo operacional de pedidos e producao com estados explicitos de start, pause, finish, ready e deliver.
-5. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
+1. `v0.2.2`: completar operacoes administrativas de catalog items, incluindo update e ativacao/desativacao.
+2. `v0.2.3`: expandir pedidos com criacao direta, listagem e transicoes basicas de aprovacao e cancelamento.
+3. `v0.2.4`: fechar o ciclo operacional de pedidos e producao com estados explicitos de start, pause, finish, ready e deliver.
+4. `v0.2.5`: consolidar expiracao de quotes, autorizacao por perfil nos fluxos novos e regressao integrada da V2.
 
 Enquanto nao houver novo escopo definido, a `v0.2.0` representa a abertura formal da V2 a partir da base validada da `v0.1.7`.
-*** Add File: /Volumes/Dock/ai/copilot/poc-using-apm-java25-boot4/docs/process/roadmap-v2.md
-# Roadmap V2
-
-## Objetivo
-
-Organizar a segunda etapa do produto a partir da base validada da V1, focando no fechamento das operacoes administrativas e operacionais que permaneceram fora da API implementada.
-
-## Direcao
-
-- manter a arquitetura hexagonal e o padrao de branches versionadas
-- evoluir a API sem quebrar os contratos ja validados na V1
-- priorizar fatias pequenas com valor operacional completo e cobertura de integracao
-
-## Sequencia inicial
-
-1. `v0.2.0`: kickoff da V2, alinhamento de versionamento e publicacao do roadmap.
-2. `v0.2.1`: enderecos de clientes.
-3. `v0.2.2`: operacoes faltantes de catalog items.
-4. `v0.2.3`: pedidos com operacoes administrativas basicas.
-5. `v0.2.4`: fechamento do ciclo operacional de pedidos e producao.
-6. `v0.2.5`: endurecimento de regras, autorizacao e regressao da V2.
-
-## Escopo previsto por etapa
-
-### v0.2.1
-
-- adicionar endpoints de enderecos de clientes previstos desde o desenho inicial
-- persistir e validar dados basicos de endereco
-- cobrir o fluxo HTTP de inclusao, alteracao e remocao
-
-### v0.2.2
-
-- completar `PUT /api/catalog-items/{id}`
-- expor ativacao e desativacao de item de catalogo
-- validar impacto em quotes novas quando item estiver inativo
-
-### v0.2.3
-
-- permitir criacao direta de pedidos quando nao houver quote de origem
-- expor listagem de pedidos
-- suportar aprovacao e cancelamento de pedido dentro das regras atuais de dominio
-
-### v0.2.4
-
-- explicitar transicoes operacionais de pedido e producao na API
 - suportar `start`, `pause` e `finish` de production job quando fizer sentido no dominio
 - suportar `mark-ready` e `deliver` no fluxo de pedido
 

@@ -18,6 +18,10 @@
 - `PUT /api/customers/{id}`
 - `PATCH /api/customers/{id}/activate`
 - `PATCH /api/customers/{id}/deactivate`
+- `POST /api/customers/{id}/addresses`
+- `GET /api/customers/{id}/addresses`
+- `PUT /api/customers/{id}/addresses/{addressId}`
+- `DELETE /api/customers/{id}/addresses/{addressId}`
 
 ### Catalog Items
 

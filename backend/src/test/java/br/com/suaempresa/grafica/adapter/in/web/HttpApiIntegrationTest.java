@@ -154,6 +154,74 @@ class HttpApiIntegrationTest {
         assertThat(readBody(activateResponse).get("active")).isEqualTo(true);
         }
 
+        @Test
+        void shouldManageCustomerAddressesViaHttp() throws Exception {
+        var createCustomerResponse = postJson(
+            "/api/customers",
+            Map.of(
+                "type", "COMPANY",
+                "name", "Cliente Endereco",
+                "tradeName", "Cliente Endereco",
+                "document", "10293847000155"),
+            basicAuthorization());
+        var customerId = UUID.fromString(readBody(createCustomerResponse).get("id").toString());
+
+        var createAddressResponse = postJson(
+            "/api/customers/" + customerId + "/addresses",
+            Map.of(
+                "label", "Matriz",
+                "street", "Rua das Flores",
+                "number", "100",
+                "complement", "Sala 2",
+                "district", "Centro",
+                "city", "Sao Paulo",
+                "state", "sp",
+                "zipCode", "01000-000",
+                "primary", true),
+            basicAuthorization());
+
+        assertThat(createAddressResponse.statusCode()).isEqualTo(HttpStatus.CREATED.value());
+        var createdAddress = readBody(createAddressResponse);
+        var addressId = UUID.fromString(createdAddress.get("id").toString());
+        assertThat(createdAddress.get("state")).isEqualTo("SP");
+        assertThat(createdAddress.get("primary")).isEqualTo(true);
+
+        var listAddressesResponse = getJson(
+            "/api/customers/" + customerId + "/addresses",
+            basicAuthorization());
+        assertThat(listAddressesResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        assertThat(readListBody(listAddressesResponse)).hasSize(1);
+
+        var updateAddressResponse = putJson(
+            "/api/customers/" + customerId + "/addresses/" + addressId,
+            Map.of(
+                "label", "Fabrica",
+                "street", "Avenida Industrial",
+                "number", "200",
+                "complement", "Galpao B",
+                "district", "Distrito Industrial",
+                "city", "Campinas",
+                "state", "SP",
+                "zipCode", "13000-000",
+                "primary", true),
+            basicAuthorization());
+        assertThat(updateAddressResponse.statusCode()).isEqualTo(HttpStatus.OK.value());
+        var updatedAddress = readBody(updateAddressResponse);
+        assertThat(updatedAddress.get("label")).isEqualTo("Fabrica");
+        assertThat(updatedAddress.get("city")).isEqualTo("Campinas");
+
+        var deleteAddressResponse = deleteJson(
+            "/api/customers/" + customerId + "/addresses/" + addressId,
+            basicAuthorization());
+        assertThat(deleteAddressResponse.statusCode()).isEqualTo(HttpStatus.NO_CONTENT.value());
+
+        var addressCount = jdbcTemplate.queryForObject(
+            "select count(*) from customer_addresses where customer_id = ?",
+            Integer.class,
+            customerId);
+        assertThat(addressCount).isEqualTo(0);
+        }
+
     @Test
     void shouldListRolesAndManageUsersViaHttpWhenAuthenticatedAsAdmin() throws Exception {
         var rolesResponse = getJson("/api/roles", basicAuthorization());
