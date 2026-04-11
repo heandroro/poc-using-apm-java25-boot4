@@ -22,31 +22,43 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GetProductionJobUseCaseTest {
 
-    @Mock
-    private ProductionJobRepository productionJobRepository;
+  @Mock private ProductionJobRepository productionJobRepository;
 
-    @Test
-    void should_return_production_job_when_found() {
-        var jobId = UUID.randomUUID();
-        var job = ProductionJob.create(jobId, UUID.randomUUID(), OffsetDateTime.now(), OffsetDateTime.now().plusDays(1), null,
-            OffsetDateTime.now(), List.of(new ProductionJobItem(UUID.randomUUID(), UUID.randomUUID(),
-                ProductionJobItemStatus.PENDING, BigDecimal.ONE, BigDecimal.ZERO, null)));
-        given(productionJobRepository.findById(jobId)).willReturn(Optional.of(job));
-        var useCase = new GetProductionJobUseCase(productionJobRepository);
+  @Test
+  void should_return_production_job_when_found() {
+    var jobId = UUID.randomUUID();
+    var job =
+        ProductionJob.create(
+            jobId,
+            UUID.randomUUID(),
+            OffsetDateTime.now(),
+            OffsetDateTime.now().plusDays(1),
+            null,
+            OffsetDateTime.now(),
+            List.of(
+                new ProductionJobItem(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    ProductionJobItemStatus.PENDING,
+                    BigDecimal.ONE,
+                    BigDecimal.ZERO,
+                    null)));
+    given(productionJobRepository.findById(jobId)).willReturn(Optional.of(job));
+    var useCase = new GetProductionJobUseCase(productionJobRepository);
 
-        var result = useCase.execute(jobId);
+    var result = useCase.execute(jobId);
 
-        assertThat(result.id()).isEqualTo(jobId);
-    }
+    assertThat(result.id()).isEqualTo(jobId);
+  }
 
-    @Test
-    void should_throw_when_production_job_not_found() {
-        var jobId = UUID.randomUUID();
-        given(productionJobRepository.findById(jobId)).willReturn(Optional.empty());
-        var useCase = new GetProductionJobUseCase(productionJobRepository);
+  @Test
+  void should_throw_when_production_job_not_found() {
+    var jobId = UUID.randomUUID();
+    given(productionJobRepository.findById(jobId)).willReturn(Optional.empty());
+    var useCase = new GetProductionJobUseCase(productionJobRepository);
 
-        assertThatThrownBy(() -> useCase.execute(jobId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("production job not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(jobId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("production job not found");
+  }
 }

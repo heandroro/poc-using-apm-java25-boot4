@@ -4,8 +4,4 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public record CreateProductionJobCommand(
-        UUID orderId,
-        OffsetDateTime plannedStartAt,
-        OffsetDateTime plannedEndAt,
-        String notes) {
-}
+    UUID orderId, OffsetDateTime plannedStartAt, OffsetDateTime plannedEndAt, String notes) {}

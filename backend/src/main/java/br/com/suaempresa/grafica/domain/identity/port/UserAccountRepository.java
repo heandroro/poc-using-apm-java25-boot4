@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface UserAccountRepository {
 
-    Optional<UserAccount> findById(UUID id);
+  Optional<UserAccount> findById(UUID id);
 
-    Optional<UserAccount> findByEmail(String email);
+  Optional<UserAccount> findByEmail(String email);
 
-    List<UserAccount> findAll();
+  List<UserAccount> findAll();
 
-    UserAccount save(UserAccount userAccount);
+  UserAccount save(UserAccount userAccount);
 
-    UserAccount update(UserAccount userAccount);
+  UserAccount update(UserAccount userAccount);
 }

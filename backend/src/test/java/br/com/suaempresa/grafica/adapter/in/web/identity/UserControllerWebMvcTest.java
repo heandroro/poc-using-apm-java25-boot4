@@ -37,110 +37,105 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 @ExtendWith(MockitoExtension.class)
 class UserControllerWebMvcTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+  private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-    @Mock
-    private CreateUserUseCase createUserUseCase;
+  @Mock private CreateUserUseCase createUserUseCase;
 
-    @Mock
-    private GetUserUseCase getUserUseCase;
+  @Mock private GetUserUseCase getUserUseCase;
 
-    @Mock
-    private ListUsersUseCase listUsersUseCase;
+  @Mock private ListUsersUseCase listUsersUseCase;
 
-    @Mock
-    private UpdateUserUseCase updateUserUseCase;
+  @Mock private UpdateUserUseCase updateUserUseCase;
 
-    @Mock
-    private ActivateUserUseCase activateUserUseCase;
+  @Mock private ActivateUserUseCase activateUserUseCase;
 
-    @Mock
-    private DeactivateUserUseCase deactivateUserUseCase;
+  @Mock private DeactivateUserUseCase deactivateUserUseCase;
 
-    @Mock
-    private AssignRoleToUserUseCase assignRoleToUserUseCase;
+  @Mock private AssignRoleToUserUseCase assignRoleToUserUseCase;
 
-    @Mock
-    private RemoveRoleFromUserUseCase removeRoleFromUserUseCase;
+  @Mock private RemoveRoleFromUserUseCase removeRoleFromUserUseCase;
 
-    @BeforeEach
-    void setUp() {
-        var validator = new LocalValidatorFactoryBean();
-        validator.afterPropertiesSet();
+  @BeforeEach
+  void setUp() {
+    var validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders.standaloneSetup(new UserController(
-                        createUserUseCase,
-                        getUserUseCase,
-                        listUsersUseCase,
-                        updateUserUseCase,
-                        activateUserUseCase,
-                        deactivateUserUseCase,
-                        assignRoleToUserUseCase,
-                        removeRoleFromUserUseCase))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .setValidator(validator)
-                .build();
-    }
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new UserController(
+                    createUserUseCase,
+                    getUserUseCase,
+                    listUsersUseCase,
+                    updateUserUseCase,
+                    activateUserUseCase,
+                    deactivateUserUseCase,
+                    assignRoleToUserUseCase,
+                    removeRoleFromUserUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .setValidator(validator)
+            .build();
+  }
 
-    @Test
-    void should_create_user_when_payload_is_valid() throws Exception {
-        var userId = UUID.randomUUID();
-        var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
-        var user = UserAccount.create(
-                userId,
-                "Ana Silva",
-                "ana@example.com",
-                "encoded-password",
-                Set.of(RoleCode.ADMIN),
-                now);
-        given(createUserUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(user);
+  @Test
+  void should_create_user_when_payload_is_valid() throws Exception {
+    var userId = UUID.randomUUID();
+    var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
+    var user =
+        UserAccount.create(
+            userId,
+            "Ana Silva",
+            "ana@example.com",
+            "encoded-password",
+            Set.of(RoleCode.ADMIN),
+            now);
+    given(createUserUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(user);
 
-        var payload = objectMapper.writeValueAsString(new UserController.CreateUserRequest(
-                "Ana Silva",
-                "ana@example.com",
-                "secret-123",
-                Set.of(RoleCode.ADMIN)));
+    var payload =
+        objectMapper.writeValueAsString(
+            new UserController.CreateUserRequest(
+                "Ana Silva", "ana@example.com", "secret-123", Set.of(RoleCode.ADMIN)));
 
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/users/" + userId))
-                .andExpect(jsonPath("$.id").value(userId.toString()))
-                .andExpect(jsonPath("$.email").value("ana@example.com"))
-                .andExpect(jsonPath("$.roles[0]").value("ADMIN"));
-    }
+    mockMvc
+        .perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", "/api/users/" + userId))
+        .andExpect(jsonPath("$.id").value(userId.toString()))
+        .andExpect(jsonPath("$.email").value("ana@example.com"))
+        .andExpect(jsonPath("$.roles[0]").value("ADMIN"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_user_is_not_found() throws Exception {
-        var userId = UUID.randomUUID();
-        given(getUserUseCase.execute(userId)).willThrow(new java.util.NoSuchElementException("user not found"));
+  @Test
+  void should_return_problem_detail_when_user_is_not_found() throws Exception {
+    var userId = UUID.randomUUID();
+    given(getUserUseCase.execute(userId))
+        .willThrow(new java.util.NoSuchElementException("user not found"));
 
-        mockMvc.perform(get("/api/users/{userId}", userId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("user not found"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
-    }
+    mockMvc
+        .perform(get("/api/users/{userId}", userId))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.detail").value("user not found"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_payload_is_invalid() throws Exception {
-        var payload = objectMapper.writeValueAsString(new UserController.CreateUserRequest(
-                "",
-                "invalid-email",
-                "",
-                Set.of()));
+  @Test
+  void should_return_problem_detail_when_payload_is_invalid() throws Exception {
+    var payload =
+        objectMapper.writeValueAsString(
+            new UserController.CreateUserRequest("", "invalid-email", "", Set.of()));
 
-        mockMvc.perform(post("/api/users")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value(anyOf(
+    mockMvc
+        .perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    anyOf(
                         is("email must be a well-formed email address"),
                         is("name must not be blank"),
                         is("password must not be blank"),
                         is("roles must not be empty"))))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
-    }
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
+  }
 }

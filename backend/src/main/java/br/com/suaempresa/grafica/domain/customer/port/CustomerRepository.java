@@ -8,13 +8,13 @@ import java.util.UUID;
 
 public interface CustomerRepository {
 
-    Optional<Customer> findById(UUID id);
+  Optional<Customer> findById(UUID id);
 
-    Optional<Customer> findByDocumentNumber(DocumentNumber documentNumber);
+  Optional<Customer> findByDocumentNumber(DocumentNumber documentNumber);
 
-    List<Customer> findAll();
+  List<Customer> findAll();
 
-    Customer save(Customer customer);
+  Customer save(Customer customer);
 
-    Customer update(Customer customer);
+  Customer update(Customer customer);
 }

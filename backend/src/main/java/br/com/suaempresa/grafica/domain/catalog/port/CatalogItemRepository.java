@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface CatalogItemRepository {
 
-    Optional<CatalogItem> findById(UUID id);
+  Optional<CatalogItem> findById(UUID id);
 
-    Optional<CatalogItem> findBySku(String sku);
+  Optional<CatalogItem> findBySku(String sku);
 
-    List<CatalogItem> findAll();
+  List<CatalogItem> findAll();
 
-    CatalogItem save(CatalogItem catalogItem);
+  CatalogItem save(CatalogItem catalogItem);
 
-    CatalogItem update(CatalogItem catalogItem);
+  CatalogItem update(CatalogItem catalogItem);
 }

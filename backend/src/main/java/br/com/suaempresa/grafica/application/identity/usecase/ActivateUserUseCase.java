@@ -12,19 +12,22 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ActivateUserUseCase {
 
-    private final UserAccountRepository userAccountRepository;
-    private final Clock clock;
+  private final UserAccountRepository userAccountRepository;
+  private final Clock clock;
 
-    public ActivateUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
-        this.userAccountRepository = Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  public ActivateUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+    this.userAccountRepository =
+        Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    public UserAccount execute(UUID userId) {
-        Objects.requireNonNull(userId, "userId must not be null");
-        var user = userAccountRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found"));
-        user.activate(OffsetDateTime.now(clock));
-        return userAccountRepository.update(user);
-    }
+  public UserAccount execute(UUID userId) {
+    Objects.requireNonNull(userId, "userId must not be null");
+    var user =
+        userAccountRepository
+            .findById(userId)
+            .orElseThrow(() -> new NoSuchElementException("user not found"));
+    user.activate(OffsetDateTime.now(clock));
+    return userAccountRepository.update(user);
+  }
 }

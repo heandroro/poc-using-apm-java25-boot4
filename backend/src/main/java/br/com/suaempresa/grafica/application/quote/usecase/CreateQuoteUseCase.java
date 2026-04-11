@@ -17,69 +17,83 @@ import org.springframework.stereotype.Component;
 @Component
 public final class CreateQuoteUseCase {
 
-    private final QuoteRepository quoteRepository;
-    private final CatalogItemRepository catalogItemRepository;
-    private final CustomerRepository customerRepository;
-    private final Clock clock;
+  private final QuoteRepository quoteRepository;
+  private final CatalogItemRepository catalogItemRepository;
+  private final CustomerRepository customerRepository;
+  private final Clock clock;
 
-    public CreateQuoteUseCase(
-            QuoteRepository quoteRepository,
-            CatalogItemRepository catalogItemRepository,
-            CustomerRepository customerRepository,
-            Clock clock) {
-        this.quoteRepository = Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
-        this.catalogItemRepository = Objects.requireNonNull(catalogItemRepository, "catalogItemRepository must not be null");
-        this.customerRepository = Objects.requireNonNull(customerRepository, "customerRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  public CreateQuoteUseCase(
+      QuoteRepository quoteRepository,
+      CatalogItemRepository catalogItemRepository,
+      CustomerRepository customerRepository,
+      Clock clock) {
+    this.quoteRepository =
+        Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
+    this.catalogItemRepository =
+        Objects.requireNonNull(catalogItemRepository, "catalogItemRepository must not be null");
+    this.customerRepository =
+        Objects.requireNonNull(customerRepository, "customerRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
+
+  public Quote execute(CreateQuoteCommand command) {
+    Objects.requireNonNull(command, "command must not be null");
+
+    var customer =
+        customerRepository
+            .findById(command.customerId())
+            .orElseThrow(() -> new NoSuchElementException("customer not found"));
+    if (!customer.active()) {
+      throw new IllegalStateException("inactive customer cannot receive quotes");
     }
 
-    public Quote execute(CreateQuoteCommand command) {
-        Objects.requireNonNull(command, "command must not be null");
+    var now = OffsetDateTime.now(clock);
+    var items =
+        command.items().stream()
+            .map(
+                item -> {
+                  var catalogItem =
+                      item.catalogItemId() == null
+                          ? null
+                          : catalogItemRepository
+                              .findById(item.catalogItemId())
+                              .orElseThrow(
+                                  () -> new NoSuchElementException("catalog item not found"));
+                  if (catalogItem != null && !catalogItem.active()) {
+                    throw new IllegalStateException("inactive catalog item cannot be quoted");
+                  }
 
-        var customer = customerRepository.findById(command.customerId())
-                .orElseThrow(() -> new NoSuchElementException("customer not found"));
-        if (!customer.active()) {
-            throw new IllegalStateException("inactive customer cannot receive quotes");
-        }
+                  var description = item.description();
+                  if ((description == null || description.isBlank()) && catalogItem != null) {
+                    description = catalogItem.name();
+                  }
+                  if (description == null || description.isBlank()) {
+                    throw new IllegalArgumentException("description must not be blank");
+                  }
 
-        var now = OffsetDateTime.now(clock);
-        var items = command.items().stream()
-                .map(item -> {
-                    var catalogItem = item.catalogItemId() == null
-                            ? null
-                            : catalogItemRepository.findById(item.catalogItemId())
-                                    .orElseThrow(() -> new NoSuchElementException("catalog item not found"));
-                    if (catalogItem != null && !catalogItem.active()) {
-                        throw new IllegalStateException("inactive catalog item cannot be quoted");
-                    }
+                  var unitPrice = item.unitPrice();
+                  if (unitPrice == null && catalogItem != null) {
+                    unitPrice = catalogItem.basePrice();
+                  }
+                  if (unitPrice == null) {
+                    throw new IllegalArgumentException("unitPrice must not be null");
+                  }
 
-                    var description = item.description();
-                    if ((description == null || description.isBlank()) && catalogItem != null) {
-                        description = catalogItem.name();
-                    }
-                    if (description == null || description.isBlank()) {
-                        throw new IllegalArgumentException("description must not be blank");
-                    }
-
-                    var unitPrice = item.unitPrice();
-                    if (unitPrice == null && catalogItem != null) {
-                        unitPrice = catalogItem.basePrice();
-                    }
-                    if (unitPrice == null) {
-                        throw new IllegalArgumentException("unitPrice must not be null");
-                    }
-
-                    return new QuoteItem(
-                            UUID.randomUUID(),
-                            item.catalogItemId(),
-                            description,
-                            item.quantity(),
-                            new Money(unitPrice),
-                            new Money(item.discountAmount() == null ? java.math.BigDecimal.ZERO : item.discountAmount()));
+                  return new QuoteItem(
+                      UUID.randomUUID(),
+                      item.catalogItemId(),
+                      description,
+                      item.quantity(),
+                      new Money(unitPrice),
+                      new Money(
+                          item.discountAmount() == null
+                              ? java.math.BigDecimal.ZERO
+                              : item.discountAmount()));
                 })
-                .toList();
+            .toList();
 
-        var quote = Quote.create(UUID.randomUUID(), command.customerId(), command.createdBy(), items, now);
-        return quoteRepository.save(quote);
-    }
+    var quote =
+        Quote.create(UUID.randomUUID(), command.customerId(), command.createdBy(), items, now);
+    return quoteRepository.save(quote);
+  }
 }

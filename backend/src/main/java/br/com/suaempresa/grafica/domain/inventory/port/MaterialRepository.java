@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface MaterialRepository {
 
-    Optional<Material> findById(UUID id);
+  Optional<Material> findById(UUID id);
 
-    Optional<Material> findBySku(String sku);
+  Optional<Material> findBySku(String sku);
 
-    List<Material> findAll();
+  List<Material> findAll();
 
-    Material save(Material material);
+  Material save(Material material);
 
-    Material update(Material material);
+  Material update(Material material);
 }

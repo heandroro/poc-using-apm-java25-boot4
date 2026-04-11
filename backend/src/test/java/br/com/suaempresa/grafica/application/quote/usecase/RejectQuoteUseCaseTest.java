@@ -26,36 +26,37 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class RejectQuoteUseCaseTest {
 
-    @Mock
-    private QuoteRepository quoteRepository;
+  @Mock private QuoteRepository quoteRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_reject_sent_quote() {
-        var quoteId = UUID.randomUUID();
-        var now = OffsetDateTime.now(FIXED_CLOCK);
-        var items = List.of(new QuoteItem(UUID.randomUUID(), null, "Item", 1,
-                Money.of("10.00"), Money.of("0.00")));
-        var quote = Quote.create(quoteId, UUID.randomUUID(), UUID.randomUUID(), items, now);
-        quote.send(now);
-        given(quoteRepository.findById(quoteId)).willReturn(Optional.of(quote));
-        given(quoteRepository.save(any(Quote.class))).willAnswer(inv -> inv.getArgument(0));
-        var useCase = new RejectQuoteUseCase(quoteRepository, FIXED_CLOCK);
+  @Test
+  void should_reject_sent_quote() {
+    var quoteId = UUID.randomUUID();
+    var now = OffsetDateTime.now(FIXED_CLOCK);
+    var items =
+        List.of(
+            new QuoteItem(UUID.randomUUID(), null, "Item", 1, Money.of("10.00"), Money.of("0.00")));
+    var quote = Quote.create(quoteId, UUID.randomUUID(), UUID.randomUUID(), items, now);
+    quote.send(now);
+    given(quoteRepository.findById(quoteId)).willReturn(Optional.of(quote));
+    given(quoteRepository.save(any(Quote.class))).willAnswer(inv -> inv.getArgument(0));
+    var useCase = new RejectQuoteUseCase(quoteRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(quoteId);
+    var result = useCase.execute(quoteId);
 
-        assertThat(result.status()).isEqualTo(QuoteStatus.REJECTED);
-    }
+    assertThat(result.status()).isEqualTo(QuoteStatus.REJECTED);
+  }
 
-    @Test
-    void should_throw_when_quote_not_found() {
-        var quoteId = UUID.randomUUID();
-        given(quoteRepository.findById(quoteId)).willReturn(Optional.empty());
-        var useCase = new RejectQuoteUseCase(quoteRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_quote_not_found() {
+    var quoteId = UUID.randomUUID();
+    given(quoteRepository.findById(quoteId)).willReturn(Optional.empty());
+    var useCase = new RejectQuoteUseCase(quoteRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(quoteId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("quote not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(quoteId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("quote not found");
+  }
 }

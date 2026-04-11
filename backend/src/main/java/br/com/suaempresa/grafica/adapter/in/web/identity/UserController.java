@@ -36,113 +36,106 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/users")
 public class UserController {
 
-    private final CreateUserUseCase createUserUseCase;
-    private final GetUserUseCase getUserUseCase;
-    private final ListUsersUseCase listUsersUseCase;
-    private final UpdateUserUseCase updateUserUseCase;
-    private final ActivateUserUseCase activateUserUseCase;
-    private final DeactivateUserUseCase deactivateUserUseCase;
-    private final AssignRoleToUserUseCase assignRoleToUserUseCase;
-    private final RemoveRoleFromUserUseCase removeRoleFromUserUseCase;
+  private final CreateUserUseCase createUserUseCase;
+  private final GetUserUseCase getUserUseCase;
+  private final ListUsersUseCase listUsersUseCase;
+  private final UpdateUserUseCase updateUserUseCase;
+  private final ActivateUserUseCase activateUserUseCase;
+  private final DeactivateUserUseCase deactivateUserUseCase;
+  private final AssignRoleToUserUseCase assignRoleToUserUseCase;
+  private final RemoveRoleFromUserUseCase removeRoleFromUserUseCase;
 
-    public UserController(
-            CreateUserUseCase createUserUseCase,
-            GetUserUseCase getUserUseCase,
-            ListUsersUseCase listUsersUseCase,
-            UpdateUserUseCase updateUserUseCase,
-            ActivateUserUseCase activateUserUseCase,
-            DeactivateUserUseCase deactivateUserUseCase,
-            AssignRoleToUserUseCase assignRoleToUserUseCase,
-            RemoveRoleFromUserUseCase removeRoleFromUserUseCase) {
-        this.createUserUseCase = createUserUseCase;
-        this.getUserUseCase = getUserUseCase;
-        this.listUsersUseCase = listUsersUseCase;
-        this.updateUserUseCase = updateUserUseCase;
-        this.activateUserUseCase = activateUserUseCase;
-        this.deactivateUserUseCase = deactivateUserUseCase;
-        this.assignRoleToUserUseCase = assignRoleToUserUseCase;
-        this.removeRoleFromUserUseCase = removeRoleFromUserUseCase;
+  public UserController(
+      CreateUserUseCase createUserUseCase,
+      GetUserUseCase getUserUseCase,
+      ListUsersUseCase listUsersUseCase,
+      UpdateUserUseCase updateUserUseCase,
+      ActivateUserUseCase activateUserUseCase,
+      DeactivateUserUseCase deactivateUserUseCase,
+      AssignRoleToUserUseCase assignRoleToUserUseCase,
+      RemoveRoleFromUserUseCase removeRoleFromUserUseCase) {
+    this.createUserUseCase = createUserUseCase;
+    this.getUserUseCase = getUserUseCase;
+    this.listUsersUseCase = listUsersUseCase;
+    this.updateUserUseCase = updateUserUseCase;
+    this.activateUserUseCase = activateUserUseCase;
+    this.deactivateUserUseCase = deactivateUserUseCase;
+    this.assignRoleToUserUseCase = assignRoleToUserUseCase;
+    this.removeRoleFromUserUseCase = removeRoleFromUserUseCase;
+  }
+
+  @PostMapping
+  ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
+    var user =
+        createUserUseCase.execute(
+            new CreateUserCommand(
+                request.name(), request.email(), request.password(), request.roles()));
+    return ResponseEntity.created(URI.create("/api/users/" + user.id()))
+        .body(UserResponse.from(user));
+  }
+
+  @GetMapping
+  List<UserResponse> list() {
+    return listUsersUseCase.execute().stream().map(UserResponse::from).toList();
+  }
+
+  @GetMapping("/{userId}")
+  UserResponse getById(@PathVariable UUID userId) {
+    return UserResponse.from(getUserUseCase.execute(userId));
+  }
+
+  @PutMapping("/{userId}")
+  UserResponse update(@PathVariable UUID userId, @Valid @RequestBody UpdateUserRequest request) {
+    return UserResponse.from(
+        updateUserUseCase.execute(new UpdateUserCommand(userId, request.name(), request.email())));
+  }
+
+  @PatchMapping("/{userId}/activate")
+  UserResponse activate(@PathVariable UUID userId) {
+    return UserResponse.from(activateUserUseCase.execute(userId));
+  }
+
+  @PatchMapping("/{userId}/deactivate")
+  UserResponse deactivate(@PathVariable UUID userId) {
+    return UserResponse.from(deactivateUserUseCase.execute(userId));
+  }
+
+  @PostMapping("/{userId}/roles/{roleCode}")
+  UserResponse assignRole(@PathVariable UUID userId, @PathVariable RoleCode roleCode) {
+    return UserResponse.from(assignRoleToUserUseCase.execute(userId, roleCode));
+  }
+
+  @DeleteMapping("/{userId}/roles/{roleCode}")
+  UserResponse removeRole(@PathVariable UUID userId, @PathVariable RoleCode roleCode) {
+    return UserResponse.from(removeRoleFromUserUseCase.execute(userId, roleCode));
+  }
+
+  public record CreateUserRequest(
+      @NotBlank String name,
+      @NotBlank @Email String email,
+      @NotBlank String password,
+      @NotEmpty Set<RoleCode> roles) {}
+
+  public record UpdateUserRequest(@NotBlank String name, @NotBlank @Email String email) {}
+
+  public record UserResponse(
+      UUID id,
+      String name,
+      String email,
+      boolean active,
+      Set<RoleCode> roles,
+      OffsetDateTime createdAt,
+      OffsetDateTime updatedAt) {
+
+    static UserResponse from(UserAccount userAccount) {
+      return new UserResponse(
+          userAccount.id(),
+          userAccount.name(),
+          userAccount.email(),
+          userAccount.active(),
+          userAccount.roles(),
+          userAccount.createdAt(),
+          userAccount.updatedAt());
     }
-
-    @PostMapping
-    ResponseEntity<UserResponse> create(@Valid @RequestBody CreateUserRequest request) {
-        var user = createUserUseCase.execute(new CreateUserCommand(
-                request.name(),
-                request.email(),
-                request.password(),
-                request.roles()));
-        return ResponseEntity.created(URI.create("/api/users/" + user.id()))
-                .body(UserResponse.from(user));
-    }
-
-    @GetMapping
-    List<UserResponse> list() {
-        return listUsersUseCase.execute().stream().map(UserResponse::from).toList();
-    }
-
-    @GetMapping("/{userId}")
-    UserResponse getById(@PathVariable UUID userId) {
-        return UserResponse.from(getUserUseCase.execute(userId));
-    }
-
-    @PutMapping("/{userId}")
-    UserResponse update(@PathVariable UUID userId, @Valid @RequestBody UpdateUserRequest request) {
-        return UserResponse.from(updateUserUseCase.execute(new UpdateUserCommand(
-                userId,
-                request.name(),
-                request.email())));
-    }
-
-    @PatchMapping("/{userId}/activate")
-    UserResponse activate(@PathVariable UUID userId) {
-        return UserResponse.from(activateUserUseCase.execute(userId));
-    }
-
-    @PatchMapping("/{userId}/deactivate")
-    UserResponse deactivate(@PathVariable UUID userId) {
-        return UserResponse.from(deactivateUserUseCase.execute(userId));
-    }
-
-    @PostMapping("/{userId}/roles/{roleCode}")
-    UserResponse assignRole(@PathVariable UUID userId, @PathVariable RoleCode roleCode) {
-        return UserResponse.from(assignRoleToUserUseCase.execute(userId, roleCode));
-    }
-
-    @DeleteMapping("/{userId}/roles/{roleCode}")
-    UserResponse removeRole(@PathVariable UUID userId, @PathVariable RoleCode roleCode) {
-        return UserResponse.from(removeRoleFromUserUseCase.execute(userId, roleCode));
-    }
-
-    public record CreateUserRequest(
-            @NotBlank String name,
-            @NotBlank @Email String email,
-            @NotBlank String password,
-            @NotEmpty Set<RoleCode> roles) {
-    }
-
-        public record UpdateUserRequest(
-            @NotBlank String name,
-            @NotBlank @Email String email) {
-        }
-
-    public record UserResponse(
-            UUID id,
-            String name,
-            String email,
-            boolean active,
-            Set<RoleCode> roles,
-            OffsetDateTime createdAt,
-            OffsetDateTime updatedAt) {
-
-        static UserResponse from(UserAccount userAccount) {
-            return new UserResponse(
-                    userAccount.id(),
-                    userAccount.name(),
-                    userAccount.email(),
-                    userAccount.active(),
-                    userAccount.roles(),
-                    userAccount.createdAt(),
-                    userAccount.updatedAt());
-        }
-    }
+  }
 }

@@ -6,7 +6,6 @@ import static org.mockito.BDDMockito.given;
 
 import br.com.suaempresa.grafica.domain.quote.model.Quote;
 import br.com.suaempresa.grafica.domain.quote.model.QuoteItem;
-import br.com.suaempresa.grafica.domain.quote.model.QuoteStatus;
 import br.com.suaempresa.grafica.domain.quote.port.QuoteRepository;
 import br.com.suaempresa.grafica.domain.shared.Money;
 import java.time.Clock;
@@ -25,34 +24,41 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GetQuoteUseCaseTest {
 
-    @Mock
-    private QuoteRepository quoteRepository;
+  @Mock private QuoteRepository quoteRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_return_quote_when_found() {
-        var quoteId = UUID.randomUUID();
-        var now = OffsetDateTime.now(FIXED_CLOCK);
-        var items = List.of(new QuoteItem(UUID.randomUUID(), null, "Cartão de Visita", 100,
-                Money.of("50.00"), Money.of("0.00")));
-        var quote = Quote.create(quoteId, UUID.randomUUID(), UUID.randomUUID(), items, now);
-        given(quoteRepository.findById(quoteId)).willReturn(Optional.of(quote));
-        var useCase = new GetQuoteUseCase(quoteRepository);
+  @Test
+  void should_return_quote_when_found() {
+    var quoteId = UUID.randomUUID();
+    var now = OffsetDateTime.now(FIXED_CLOCK);
+    var items =
+        List.of(
+            new QuoteItem(
+                UUID.randomUUID(),
+                null,
+                "Cartão de Visita",
+                100,
+                Money.of("50.00"),
+                Money.of("0.00")));
+    var quote = Quote.create(quoteId, UUID.randomUUID(), UUID.randomUUID(), items, now);
+    given(quoteRepository.findById(quoteId)).willReturn(Optional.of(quote));
+    var useCase = new GetQuoteUseCase(quoteRepository);
 
-        var result = useCase.execute(quoteId);
+    var result = useCase.execute(quoteId);
 
-        assertThat(result.id()).isEqualTo(quoteId);
-    }
+    assertThat(result.id()).isEqualTo(quoteId);
+  }
 
-    @Test
-    void should_throw_when_quote_not_found() {
-        var quoteId = UUID.randomUUID();
-        given(quoteRepository.findById(quoteId)).willReturn(Optional.empty());
-        var useCase = new GetQuoteUseCase(quoteRepository);
+  @Test
+  void should_throw_when_quote_not_found() {
+    var quoteId = UUID.randomUUID();
+    given(quoteRepository.findById(quoteId)).willReturn(Optional.empty());
+    var useCase = new GetQuoteUseCase(quoteRepository);
 
-        assertThatThrownBy(() -> useCase.execute(quoteId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("quote not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(quoteId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("quote not found");
+  }
 }

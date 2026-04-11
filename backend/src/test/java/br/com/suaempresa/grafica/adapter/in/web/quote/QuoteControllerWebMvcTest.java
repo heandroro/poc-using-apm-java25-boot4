@@ -36,119 +36,124 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 @ExtendWith(MockitoExtension.class)
 class QuoteControllerWebMvcTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+  private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-    @Mock
-    private CreateQuoteUseCase createQuoteUseCase;
+  @Mock private CreateQuoteUseCase createQuoteUseCase;
 
-    @Mock
-    private GetQuoteUseCase getQuoteUseCase;
+  @Mock private GetQuoteUseCase getQuoteUseCase;
 
-    @Mock
-    private ListQuotesUseCase listQuotesUseCase;
+  @Mock private ListQuotesUseCase listQuotesUseCase;
 
-    @Mock
-    private GetCatalogItemUseCase getCatalogItemUseCase;
+  @Mock private GetCatalogItemUseCase getCatalogItemUseCase;
 
-    @Mock
-    private UpdateQuoteUseCase updateQuoteUseCase;
+  @Mock private UpdateQuoteUseCase updateQuoteUseCase;
 
-    @BeforeEach
-    void setUp() {
-        var validator = new LocalValidatorFactoryBean();
-        validator.afterPropertiesSet();
+  @BeforeEach
+  void setUp() {
+    var validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders.standaloneSetup(new QuoteController(
-                        createQuoteUseCase,
-                        getQuoteUseCase,
-                        listQuotesUseCase,
-                        getCatalogItemUseCase,
-                        updateQuoteUseCase))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .setValidator(validator)
-                .build();
-    }
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new QuoteController(
+                    createQuoteUseCase,
+                    getQuoteUseCase,
+                    listQuotesUseCase,
+                    getCatalogItemUseCase,
+                    updateQuoteUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .setValidator(validator)
+            .build();
+  }
 
-    @Test
-    void should_create_quote_when_payload_is_valid() throws Exception {
-        var quoteId = UUID.randomUUID();
-        var customerId = UUID.randomUUID();
-        var createdBy = UUID.randomUUID();
-        var catalogItemId = UUID.randomUUID();
-        var itemId = UUID.randomUUID();
-        var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
-        var catalogItem = CatalogItem.create(
-                catalogItemId,
-                CatalogItemType.PRODUCT,
-                "SKU-QUOTE-1",
-                "Folder",
-                "Folder couchê",
-                "UN",
-                new BigDecimal("15.00"),
-                2,
-                now);
-        var quote = Quote.create(
-                quoteId,
+  @Test
+  void should_create_quote_when_payload_is_valid() throws Exception {
+    var quoteId = UUID.randomUUID();
+    var customerId = UUID.randomUUID();
+    var createdBy = UUID.randomUUID();
+    var catalogItemId = UUID.randomUUID();
+    var itemId = UUID.randomUUID();
+    var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
+    var catalogItem =
+        CatalogItem.create(
+            catalogItemId,
+            CatalogItemType.PRODUCT,
+            "SKU-QUOTE-1",
+            "Folder",
+            "Folder couchê",
+            "UN",
+            new BigDecimal("15.00"),
+            2,
+            now);
+    var quote =
+        Quote.create(
+            quoteId,
+            customerId,
+            createdBy,
+            List.of(
+                new QuoteItem(
+                    itemId,
+                    catalogItemId,
+                    "Folder couchê",
+                    3,
+                    Money.of("15.00"),
+                    Money.of("5.00"))),
+            now);
+    given(createQuoteUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(quote);
+    given(getCatalogItemUseCase.execute(catalogItemId)).willReturn(catalogItem);
+
+    var payload =
+        objectMapper.writeValueAsString(
+            new QuoteRequests.CreateQuoteRequest(
                 customerId,
                 createdBy,
-                List.of(new QuoteItem(
-                        itemId,
-                        catalogItemId,
-                        "Folder couchê",
-                        3,
-                        Money.of("15.00"),
-                        Money.of("5.00"))),
-                now);
-        given(createQuoteUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(quote);
-        given(getCatalogItemUseCase.execute(catalogItemId)).willReturn(catalogItem);
-
-        var payload = objectMapper.writeValueAsString(new QuoteController.CreateQuoteRequest(
-                customerId,
-                createdBy,
-                List.of(new QuoteController.CreateQuoteItemRequest(
+                List.of(
+                    new QuoteRequests.CreateQuoteItemRequest(
                         catalogItemId,
                         "Folder couchê",
                         3,
                         new BigDecimal("15.00"),
                         new BigDecimal("5.00")))));
 
-        mockMvc.perform(post("/api/quotes")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/quotes/" + quoteId))
-                .andExpect(jsonPath("$.id").value(quoteId.toString()))
-                .andExpect(jsonPath("$.totalAmount").value(40.00))
-                .andExpect(jsonPath("$.items[0].catalogItem.name").value("Folder"));
-    }
+    mockMvc
+        .perform(post("/api/quotes").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", "/api/quotes/" + quoteId))
+        .andExpect(jsonPath("$.id").value(quoteId.toString()))
+        .andExpect(jsonPath("$.totalAmount").value(40.00))
+        .andExpect(jsonPath("$.items[0].catalogItem.name").value("Folder"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_quote_is_not_found() throws Exception {
-        var quoteId = UUID.randomUUID();
-        given(getQuoteUseCase.execute(quoteId)).willThrow(new java.util.NoSuchElementException("quote not found"));
+  @Test
+  void should_return_problem_detail_when_quote_is_not_found() throws Exception {
+    var quoteId = UUID.randomUUID();
+    given(getQuoteUseCase.execute(quoteId))
+        .willThrow(new java.util.NoSuchElementException("quote not found"));
 
-        mockMvc.perform(get("/api/quotes/{quoteId}", quoteId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("quote not found"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
-    }
+    mockMvc
+        .perform(get("/api/quotes/{quoteId}", quoteId))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.detail").value("quote not found"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_payload_is_invalid() throws Exception {
-        var payload = objectMapper.writeValueAsString(new QuoteController.CreateQuoteRequest(
-                null,
-                UUID.randomUUID(),
-                List.of()));
+  @Test
+  void should_return_problem_detail_when_payload_is_invalid() throws Exception {
+    var payload =
+        objectMapper.writeValueAsString(
+            new QuoteRequests.CreateQuoteRequest(null, UUID.randomUUID(), List.of()));
 
-        mockMvc.perform(post("/api/quotes")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value(org.hamcrest.Matchers.anyOf(
+    mockMvc
+        .perform(post("/api/quotes").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    org.hamcrest.Matchers.anyOf(
                         org.hamcrest.Matchers.is("customerId must not be null"),
                         org.hamcrest.Matchers.is("items must not be empty"))))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
-    }
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
+  }
 }

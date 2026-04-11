@@ -34,120 +34,124 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/receivables")
 public class ReceivableController {
 
-    private final CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase;
-    private final GetReceivableUseCase getReceivableUseCase;
-    private final ListReceivablesUseCase listReceivablesUseCase;
-    private final RegisterReceivablePaymentUseCase registerReceivablePaymentUseCase;
-    private final CancelReceivableUseCase cancelReceivableUseCase;
+  private final CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase;
+  private final GetReceivableUseCase getReceivableUseCase;
+  private final ListReceivablesUseCase listReceivablesUseCase;
+  private final RegisterReceivablePaymentUseCase registerReceivablePaymentUseCase;
+  private final CancelReceivableUseCase cancelReceivableUseCase;
 
-    public ReceivableController(
-            CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase,
-            GetReceivableUseCase getReceivableUseCase,
-            ListReceivablesUseCase listReceivablesUseCase,
-            RegisterReceivablePaymentUseCase registerReceivablePaymentUseCase,
-            CancelReceivableUseCase cancelReceivableUseCase) {
-        this.createReceivablesForOrderUseCase = createReceivablesForOrderUseCase;
-        this.getReceivableUseCase = getReceivableUseCase;
-        this.listReceivablesUseCase = listReceivablesUseCase;
-        this.registerReceivablePaymentUseCase = registerReceivablePaymentUseCase;
-        this.cancelReceivableUseCase = cancelReceivableUseCase;
-    }
+  public ReceivableController(
+      CreateReceivablesForOrderUseCase createReceivablesForOrderUseCase,
+      GetReceivableUseCase getReceivableUseCase,
+      ListReceivablesUseCase listReceivablesUseCase,
+      RegisterReceivablePaymentUseCase registerReceivablePaymentUseCase,
+      CancelReceivableUseCase cancelReceivableUseCase) {
+    this.createReceivablesForOrderUseCase = createReceivablesForOrderUseCase;
+    this.getReceivableUseCase = getReceivableUseCase;
+    this.listReceivablesUseCase = listReceivablesUseCase;
+    this.registerReceivablePaymentUseCase = registerReceivablePaymentUseCase;
+    this.cancelReceivableUseCase = cancelReceivableUseCase;
+  }
 
-    @PostMapping
-    ResponseEntity<List<ReceivableResponse>> create(@Valid @RequestBody CreateReceivablesRequest request) {
-        var created = createReceivablesForOrderUseCase.execute(new CreateReceivablesCommand(
+  @PostMapping
+  ResponseEntity<List<ReceivableResponse>> create(
+      @Valid @RequestBody CreateReceivablesRequest request) {
+    var created =
+        createReceivablesForOrderUseCase.execute(
+            new CreateReceivablesCommand(
                 request.orderId(),
                 request.issueDate(),
                 request.installments().stream()
-                        .map(installment -> new CreateReceivablesCommand.InstallmentCommand(
+                    .map(
+                        installment ->
+                            new CreateReceivablesCommand.InstallmentCommand(
                                 installment.installmentNumber(),
                                 installment.dueDate(),
                                 installment.amount()))
-                        .toList(),
+                    .toList(),
                 request.notes()));
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(created.stream().map(ReceivableResponse::from).toList());
-    }
+    return ResponseEntity.status(HttpStatus.CREATED)
+        .body(created.stream().map(ReceivableResponse::from).toList());
+  }
 
-    @GetMapping
-    List<ReceivableResponse> list(@RequestParam(required = false) UUID orderId) {
-        return listReceivablesUseCase.execute(orderId).stream().map(ReceivableResponse::from).toList();
-    }
+  @GetMapping
+  List<ReceivableResponse> list(@RequestParam(required = false) UUID orderId) {
+    return listReceivablesUseCase.execute(orderId).stream().map(ReceivableResponse::from).toList();
+  }
 
-    @GetMapping("/{receivableId}")
-    ReceivableResponse getById(@PathVariable UUID receivableId) {
-        return ReceivableResponse.from(getReceivableUseCase.execute(receivableId));
-    }
+  @GetMapping("/{receivableId}")
+  ReceivableResponse getById(@PathVariable UUID receivableId) {
+    return ReceivableResponse.from(getReceivableUseCase.execute(receivableId));
+  }
 
-    @PatchMapping("/{receivableId}/register-payment")
-    ReceivableResponse registerPayment(
-            @PathVariable UUID receivableId,
-            @Valid @RequestBody RegisterReceivablePaymentRequest request) {
-        return ReceivableResponse.from(registerReceivablePaymentUseCase.execute(new RegisterReceivablePaymentCommand(
+  @PatchMapping("/{receivableId}/register-payment")
+  ReceivableResponse registerPayment(
+      @PathVariable UUID receivableId,
+      @Valid @RequestBody RegisterReceivablePaymentRequest request) {
+    return ReceivableResponse.from(
+        registerReceivablePaymentUseCase.execute(
+            new RegisterReceivablePaymentCommand(
                 receivableId,
                 request.amountPaid(),
                 request.paidAt(),
                 request.paymentMethod(),
                 request.notes())));
-    }
+  }
 
-    @PatchMapping("/{receivableId}/cancel")
-    ReceivableResponse cancel(@PathVariable UUID receivableId) {
-        return ReceivableResponse.from(cancelReceivableUseCase.execute(receivableId));
-    }
+  @PatchMapping("/{receivableId}/cancel")
+  ReceivableResponse cancel(@PathVariable UUID receivableId) {
+    return ReceivableResponse.from(cancelReceivableUseCase.execute(receivableId));
+  }
 
-    public record CreateReceivablesRequest(
-            @NotNull UUID orderId,
-            LocalDate issueDate,
-            @NotEmpty List<@Valid InstallmentRequest> installments,
-            String notes) {
-    }
+  public record CreateReceivablesRequest(
+      @NotNull UUID orderId,
+      LocalDate issueDate,
+      @NotEmpty List<@Valid InstallmentRequest> installments,
+      String notes) {}
 
-    public record InstallmentRequest(
-            @DecimalMin("1") int installmentNumber,
-            @NotNull LocalDate dueDate,
-            @NotNull @DecimalMin("0.01") BigDecimal amount) {
-    }
+  public record InstallmentRequest(
+      @DecimalMin("1") int installmentNumber,
+      @NotNull LocalDate dueDate,
+      @NotNull @DecimalMin("0.01") BigDecimal amount) {}
 
-    public record RegisterReceivablePaymentRequest(
-            OffsetDateTime paidAt,
-            @NotNull @DecimalMin("0.01") BigDecimal amountPaid,
-            @NotBlank String paymentMethod,
-            String notes) {
-    }
+  public record RegisterReceivablePaymentRequest(
+      OffsetDateTime paidAt,
+      @NotNull @DecimalMin("0.01") BigDecimal amountPaid,
+      @NotBlank String paymentMethod,
+      String notes) {}
 
-    public record ReceivableResponse(
-            UUID id,
-            UUID orderId,
-            int installmentNumber,
-            ReceivableStatus status,
-            LocalDate issueDate,
-            LocalDate dueDate,
-            OffsetDateTime paidAt,
-            BigDecimal amount,
-            BigDecimal paidAmount,
-            BigDecimal outstandingAmount,
-            String paymentMethod,
-            String notes,
-            OffsetDateTime createdAt,
-            OffsetDateTime updatedAt) {
+  public record ReceivableResponse(
+      UUID id,
+      UUID orderId,
+      int installmentNumber,
+      ReceivableStatus status,
+      LocalDate issueDate,
+      LocalDate dueDate,
+      OffsetDateTime paidAt,
+      BigDecimal amount,
+      BigDecimal paidAmount,
+      BigDecimal outstandingAmount,
+      String paymentMethod,
+      String notes,
+      OffsetDateTime createdAt,
+      OffsetDateTime updatedAt) {
 
-        static ReceivableResponse from(Receivable receivable) {
-            return new ReceivableResponse(
-                    receivable.id(),
-                    receivable.orderId(),
-                    receivable.installmentNumber(),
-                    receivable.status(),
-                    receivable.issueDate(),
-                    receivable.dueDate(),
-                    receivable.paidAt(),
-                    receivable.amount().amount(),
-                    receivable.paidAmount().amount(),
-                    receivable.outstandingAmount().amount(),
-                    receivable.paymentMethod(),
-                    receivable.notes(),
-                    receivable.createdAt(),
-                    receivable.updatedAt());
-        }
+    static ReceivableResponse from(Receivable receivable) {
+      return new ReceivableResponse(
+          receivable.id(),
+          receivable.orderId(),
+          receivable.installmentNumber(),
+          receivable.status(),
+          receivable.issueDate(),
+          receivable.dueDate(),
+          receivable.paidAt(),
+          receivable.amount().amount(),
+          receivable.paidAmount().amount(),
+          receivable.outstandingAmount().amount(),
+          receivable.paymentMethod(),
+          receivable.notes(),
+          receivable.createdAt(),
+          receivable.updatedAt());
     }
+  }
 }

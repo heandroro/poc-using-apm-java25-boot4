@@ -22,35 +22,38 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 @ExtendWith(MockitoExtension.class)
 class RoleControllerWebMvcTest {
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-    @Mock
-    private ListRolesUseCase listRolesUseCase;
+  @Mock private ListRolesUseCase listRolesUseCase;
 
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders.standaloneSetup(new RoleController(listRolesUseCase))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .build();
-    }
+  @BeforeEach
+  void setUp() {
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(new RoleController(listRolesUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .build();
+  }
 
-    @Test
-    void should_return_roles() throws Exception {
-        given(listRolesUseCase.execute()).willReturn(List.of(
-                new SystemRole(UUID.randomUUID(), RoleCode.ADMIN, "Administrador")));
+  @Test
+  void should_return_roles() throws Exception {
+    given(listRolesUseCase.execute())
+        .willReturn(List.of(new SystemRole(UUID.randomUUID(), RoleCode.ADMIN, "Administrador")));
 
-        mockMvc.perform(get("/api/roles"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$[0].code").value("ADMIN"));
-    }
+    mockMvc
+        .perform(get("/api/roles"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$[0].code").value("ADMIN"));
+  }
 
-    @Test
-    void should_map_domain_error_with_problem_detail() throws Exception {
-        given(listRolesUseCase.execute()).willThrow(new IllegalArgumentException("roles not available"));
+  @Test
+  void should_map_domain_error_with_problem_detail() throws Exception {
+    given(listRolesUseCase.execute())
+        .willThrow(new IllegalArgumentException("roles not available"));
 
-        mockMvc.perform(get("/api/roles"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("roles not available"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
-    }
+    mockMvc
+        .perform(get("/api/roles"))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("roles not available"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
+  }
 }

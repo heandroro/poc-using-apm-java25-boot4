@@ -15,31 +15,35 @@ import org.springframework.stereotype.Component;
 @Component
 public final class AssignRoleToUserUseCase {
 
-    private final UserAccountRepository userAccountRepository;
-    private final RoleRepository roleRepository;
-    private final Clock clock;
+  private final UserAccountRepository userAccountRepository;
+  private final RoleRepository roleRepository;
+  private final Clock clock;
 
-    public AssignRoleToUserUseCase(UserAccountRepository userAccountRepository, RoleRepository roleRepository, Clock clock) {
-        this.userAccountRepository = Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
-        this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  public AssignRoleToUserUseCase(
+      UserAccountRepository userAccountRepository, RoleRepository roleRepository, Clock clock) {
+    this.userAccountRepository =
+        Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
+    this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    public UserAccount execute(UUID userId, RoleCode roleCode) {
-        Objects.requireNonNull(userId, "userId must not be null");
-        Objects.requireNonNull(roleCode, "roleCode must not be null");
-        var user = userAccountRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found"));
-        if (user.roles().contains(roleCode)) {
-            throw new IllegalStateException("user already has role");
-        }
-        var roles = roleRepository.findByCodes(java.util.Set.of(roleCode));
-        if (!roles.containsKey(roleCode)) {
-            throw new IllegalArgumentException("role is invalid");
-        }
-        var updatedRoles = EnumSet.copyOf(user.roles());
-        updatedRoles.add(roleCode);
-        var updated = user.withRoles(updatedRoles, OffsetDateTime.now(clock));
-        return userAccountRepository.update(updated);
+  public UserAccount execute(UUID userId, RoleCode roleCode) {
+    Objects.requireNonNull(userId, "userId must not be null");
+    Objects.requireNonNull(roleCode, "roleCode must not be null");
+    var user =
+        userAccountRepository
+            .findById(userId)
+            .orElseThrow(() -> new NoSuchElementException("user not found"));
+    if (user.roles().contains(roleCode)) {
+      throw new IllegalStateException("user already has role");
     }
+    var roles = roleRepository.findByCodes(java.util.Set.of(roleCode));
+    if (!roles.containsKey(roleCode)) {
+      throw new IllegalArgumentException("role is invalid");
+    }
+    var updatedRoles = EnumSet.copyOf(user.roles());
+    updatedRoles.add(roleCode);
+    var updated = user.withRoles(updatedRoles, OffsetDateTime.now(clock));
+    return userAccountRepository.update(updated);
+  }
 }

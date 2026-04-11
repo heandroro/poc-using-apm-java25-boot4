@@ -33,97 +33,92 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 @ExtendWith(MockitoExtension.class)
 class CustomerControllerWebMvcTest {
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-        private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+  private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
-        @Mock
-    private CreateCustomerUseCase createCustomerUseCase;
+  @Mock private CreateCustomerUseCase createCustomerUseCase;
 
-        @Mock
-    private GetCustomerUseCase getCustomerUseCase;
+  @Mock private GetCustomerUseCase getCustomerUseCase;
 
-        @Mock
-    private ListCustomersUseCase listCustomersUseCase;
+  @Mock private ListCustomersUseCase listCustomersUseCase;
 
-        @Mock
-    private UpdateCustomerUseCase updateCustomerUseCase;
+  @Mock private UpdateCustomerUseCase updateCustomerUseCase;
 
-        @Mock
-    private ActivateCustomerUseCase activateCustomerUseCase;
+  @Mock private ActivateCustomerUseCase activateCustomerUseCase;
 
-        @Mock
-    private DeactivateCustomerUseCase deactivateCustomerUseCase;
+  @Mock private DeactivateCustomerUseCase deactivateCustomerUseCase;
 
-        @BeforeEach
-        void setUp() {
-                var validator = new LocalValidatorFactoryBean();
-                validator.afterPropertiesSet();
+  @BeforeEach
+  void setUp() {
+    var validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
 
-                mockMvc = MockMvcBuilders.standaloneSetup(new CustomerController(
-                                                createCustomerUseCase,
-                                                getCustomerUseCase,
-                                                listCustomersUseCase,
-                                                updateCustomerUseCase,
-                                                activateCustomerUseCase,
-                                                deactivateCustomerUseCase))
-                                .setControllerAdvice(new ApiExceptionHandler())
-                                .setValidator(validator)
-                                .build();
-        }
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new CustomerController(
+                    createCustomerUseCase,
+                    getCustomerUseCase,
+                    listCustomersUseCase,
+                    updateCustomerUseCase,
+                    activateCustomerUseCase,
+                    deactivateCustomerUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .setValidator(validator)
+            .build();
+  }
 
-    @Test
-    void should_create_customer_when_payload_is_valid() throws Exception {
-        var customerId = UUID.randomUUID();
-        var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
-        var customer = Customer.create(
-                customerId,
-                CustomerType.COMPANY,
-                "Grafica Teste",
-                "GT",
-                new DocumentNumber("12345678000199"),
-                now);
-        given(createCustomerUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(customer);
+  @Test
+  void should_create_customer_when_payload_is_valid() throws Exception {
+    var customerId = UUID.randomUUID();
+    var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
+    var customer =
+        Customer.create(
+            customerId,
+            CustomerType.COMPANY,
+            "Grafica Teste",
+            "GT",
+            new DocumentNumber("12345678000199"),
+            now);
+    given(createCustomerUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(customer);
 
-        var payload = objectMapper.writeValueAsString(new CustomerController.CreateCustomerRequest(
-                CustomerType.COMPANY,
-                "Grafica Teste",
-                "GT",
-                "12345678000199"));
+    var payload =
+        objectMapper.writeValueAsString(
+            new CustomerController.CreateCustomerRequest(
+                CustomerType.COMPANY, "Grafica Teste", "GT", "12345678000199"));
 
-        mockMvc.perform(post("/api/customers")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/customers/" + customerId))
-                .andExpect(jsonPath("$.id").value(customerId.toString()))
-                .andExpect(jsonPath("$.name").value("Grafica Teste"));
-    }
+    mockMvc
+        .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", "/api/customers/" + customerId))
+        .andExpect(jsonPath("$.id").value(customerId.toString()))
+        .andExpect(jsonPath("$.name").value("Grafica Teste"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_customer_is_not_found() throws Exception {
-        var customerId = UUID.randomUUID();
-        given(getCustomerUseCase.execute(customerId)).willThrow(new java.util.NoSuchElementException("customer not found"));
+  @Test
+  void should_return_problem_detail_when_customer_is_not_found() throws Exception {
+    var customerId = UUID.randomUUID();
+    given(getCustomerUseCase.execute(customerId))
+        .willThrow(new java.util.NoSuchElementException("customer not found"));
 
-        mockMvc.perform(get("/api/customers/{customerId}", customerId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("customer not found"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
-    }
+    mockMvc
+        .perform(get("/api/customers/{customerId}", customerId))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.detail").value("customer not found"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_payload_is_invalid() throws Exception {
-        var payload = objectMapper.writeValueAsString(new CustomerController.CreateCustomerRequest(
-                CustomerType.COMPANY,
-                "",
-                "GT",
-                "12345678000199"));
+  @Test
+  void should_return_problem_detail_when_payload_is_invalid() throws Exception {
+    var payload =
+        objectMapper.writeValueAsString(
+            new CustomerController.CreateCustomerRequest(
+                CustomerType.COMPANY, "", "GT", "12345678000199"));
 
-        mockMvc.perform(post("/api/customers")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("name must not be blank"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
-    }
+    mockMvc
+        .perform(post("/api/customers").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isBadRequest())
+        .andExpect(jsonPath("$.detail").value("name must not be blank"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
+  }
 }

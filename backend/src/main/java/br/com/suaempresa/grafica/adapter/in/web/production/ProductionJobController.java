@@ -34,136 +34,139 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/production-jobs")
 public class ProductionJobController {
 
-    private final CreateProductionJobUseCase createProductionJobUseCase;
-    private final GetProductionJobUseCase getProductionJobUseCase;
-    private final ListProductionJobsUseCase listProductionJobsUseCase;
-    private final StartProductionJobUseCase startProductionJobUseCase;
-    private final PauseProductionJobUseCase pauseProductionJobUseCase;
-    private final FinishProductionJobUseCase finishProductionJobUseCase;
-    private final RegisterProductionProgressUseCase registerProductionProgressUseCase;
+  private final CreateProductionJobUseCase createProductionJobUseCase;
+  private final GetProductionJobUseCase getProductionJobUseCase;
+  private final ListProductionJobsUseCase listProductionJobsUseCase;
+  private final StartProductionJobUseCase startProductionJobUseCase;
+  private final PauseProductionJobUseCase pauseProductionJobUseCase;
+  private final FinishProductionJobUseCase finishProductionJobUseCase;
+  private final RegisterProductionProgressUseCase registerProductionProgressUseCase;
 
-    public ProductionJobController(
-            CreateProductionJobUseCase createProductionJobUseCase,
-            GetProductionJobUseCase getProductionJobUseCase,
-            ListProductionJobsUseCase listProductionJobsUseCase,
-            StartProductionJobUseCase startProductionJobUseCase,
-            PauseProductionJobUseCase pauseProductionJobUseCase,
-            FinishProductionJobUseCase finishProductionJobUseCase,
-            RegisterProductionProgressUseCase registerProductionProgressUseCase) {
-        this.createProductionJobUseCase = createProductionJobUseCase;
-        this.getProductionJobUseCase = getProductionJobUseCase;
-        this.listProductionJobsUseCase = listProductionJobsUseCase;
-        this.startProductionJobUseCase = startProductionJobUseCase;
-        this.pauseProductionJobUseCase = pauseProductionJobUseCase;
-        this.finishProductionJobUseCase = finishProductionJobUseCase;
-        this.registerProductionProgressUseCase = registerProductionProgressUseCase;
-    }
+  public ProductionJobController(
+      CreateProductionJobUseCase createProductionJobUseCase,
+      GetProductionJobUseCase getProductionJobUseCase,
+      ListProductionJobsUseCase listProductionJobsUseCase,
+      StartProductionJobUseCase startProductionJobUseCase,
+      PauseProductionJobUseCase pauseProductionJobUseCase,
+      FinishProductionJobUseCase finishProductionJobUseCase,
+      RegisterProductionProgressUseCase registerProductionProgressUseCase) {
+    this.createProductionJobUseCase = createProductionJobUseCase;
+    this.getProductionJobUseCase = getProductionJobUseCase;
+    this.listProductionJobsUseCase = listProductionJobsUseCase;
+    this.startProductionJobUseCase = startProductionJobUseCase;
+    this.pauseProductionJobUseCase = pauseProductionJobUseCase;
+    this.finishProductionJobUseCase = finishProductionJobUseCase;
+    this.registerProductionProgressUseCase = registerProductionProgressUseCase;
+  }
 
-    @PostMapping
-    ResponseEntity<ProductionJobResponse> create(@Valid @RequestBody CreateProductionJobRequest request) {
-        var productionJob = createProductionJobUseCase.execute(new CreateProductionJobCommand(
+  @PostMapping
+  ResponseEntity<ProductionJobResponse> create(
+      @Valid @RequestBody CreateProductionJobRequest request) {
+    var productionJob =
+        createProductionJobUseCase.execute(
+            new CreateProductionJobCommand(
                 request.orderId(),
                 request.plannedStartAt(),
                 request.plannedEndAt(),
                 request.notes()));
-        return ResponseEntity.created(URI.create("/api/production-jobs/" + productionJob.id()))
-                .body(ProductionJobResponse.from(productionJob));
-    }
+    return ResponseEntity.created(URI.create("/api/production-jobs/" + productionJob.id()))
+        .body(ProductionJobResponse.from(productionJob));
+  }
 
-    @GetMapping
-    List<ProductionJobResponse> list() {
-        return listProductionJobsUseCase.execute().stream().map(ProductionJobResponse::from).toList();
-    }
+  @GetMapping
+  List<ProductionJobResponse> list() {
+    return listProductionJobsUseCase.execute().stream().map(ProductionJobResponse::from).toList();
+  }
 
-    @GetMapping("/{productionJobId}")
-    ProductionJobResponse getById(@PathVariable UUID productionJobId) {
-        return ProductionJobResponse.from(getProductionJobUseCase.execute(productionJobId));
-    }
+  @GetMapping("/{productionJobId}")
+  ProductionJobResponse getById(@PathVariable UUID productionJobId) {
+    return ProductionJobResponse.from(getProductionJobUseCase.execute(productionJobId));
+  }
 
-    @PatchMapping("/{productionJobId}/start")
-    ProductionJobResponse start(@PathVariable UUID productionJobId) {
-        return ProductionJobResponse.from(startProductionJobUseCase.execute(productionJobId));
-    }
+  @PatchMapping("/{productionJobId}/start")
+  ProductionJobResponse start(@PathVariable UUID productionJobId) {
+    return ProductionJobResponse.from(startProductionJobUseCase.execute(productionJobId));
+  }
 
-    @PatchMapping("/{productionJobId}/pause")
-    ProductionJobResponse pause(@PathVariable UUID productionJobId) {
-        return ProductionJobResponse.from(pauseProductionJobUseCase.execute(productionJobId));
-    }
+  @PatchMapping("/{productionJobId}/pause")
+  ProductionJobResponse pause(@PathVariable UUID productionJobId) {
+    return ProductionJobResponse.from(pauseProductionJobUseCase.execute(productionJobId));
+  }
 
-    @PatchMapping("/{productionJobId}/finish")
-    ProductionJobResponse finish(@PathVariable UUID productionJobId) {
-        return ProductionJobResponse.from(finishProductionJobUseCase.execute(productionJobId));
-    }
+  @PatchMapping("/{productionJobId}/finish")
+  ProductionJobResponse finish(@PathVariable UUID productionJobId) {
+    return ProductionJobResponse.from(finishProductionJobUseCase.execute(productionJobId));
+  }
 
-    @PostMapping("/{productionJobId}/progress")
-    ProductionJobResponse registerProgress(
-            @PathVariable UUID productionJobId,
-            @Valid @RequestBody RegisterProductionProgressRequest request) {
-        return ProductionJobResponse.from(registerProductionProgressUseCase.execute(new RegisterProductionProgressCommand(
+  @PostMapping("/{productionJobId}/progress")
+  ProductionJobResponse registerProgress(
+      @PathVariable UUID productionJobId,
+      @Valid @RequestBody RegisterProductionProgressRequest request) {
+    return ProductionJobResponse.from(
+        registerProductionProgressUseCase.execute(
+            new RegisterProductionProgressCommand(
                 productionJobId,
                 request.productionJobItemId(),
                 request.quantity(),
                 request.notes())));
+  }
+
+  public record CreateProductionJobRequest(
+      @NotNull UUID orderId,
+      OffsetDateTime plannedStartAt,
+      OffsetDateTime plannedEndAt,
+      String notes) {}
+
+  public record RegisterProductionProgressRequest(
+      @NotNull UUID productionJobItemId,
+      @NotNull @DecimalMin("0.001") BigDecimal quantity,
+      String notes) {}
+
+  public record ProductionJobResponse(
+      UUID id,
+      UUID orderId,
+      ProductionJobStatus status,
+      OffsetDateTime plannedStartAt,
+      OffsetDateTime plannedEndAt,
+      OffsetDateTime startedAt,
+      OffsetDateTime finishedAt,
+      String notes,
+      OffsetDateTime createdAt,
+      OffsetDateTime updatedAt,
+      List<ProductionJobItemResponse> items) {
+
+    static ProductionJobResponse from(ProductionJob productionJob) {
+      return new ProductionJobResponse(
+          productionJob.id(),
+          productionJob.orderId(),
+          productionJob.status(),
+          productionJob.plannedStartAt(),
+          productionJob.plannedEndAt(),
+          productionJob.startedAt(),
+          productionJob.finishedAt(),
+          productionJob.notes(),
+          productionJob.createdAt(),
+          productionJob.updatedAt(),
+          productionJob.items().stream().map(ProductionJobItemResponse::from).toList());
     }
+  }
 
-    public record CreateProductionJobRequest(
-            @NotNull UUID orderId,
-            OffsetDateTime plannedStartAt,
-            OffsetDateTime plannedEndAt,
-            String notes) {
+  public record ProductionJobItemResponse(
+      UUID id,
+      UUID orderItemId,
+      ProductionJobItemStatus status,
+      BigDecimal quantityPlanned,
+      BigDecimal quantityDone,
+      String notes) {
+
+    static ProductionJobItemResponse from(ProductionJobItem item) {
+      return new ProductionJobItemResponse(
+          item.id(),
+          item.orderItemId(),
+          item.status(),
+          item.quantityPlanned(),
+          item.quantityDone(),
+          item.notes());
     }
-
-        public record RegisterProductionProgressRequest(
-            @NotNull UUID productionJobItemId,
-            @NotNull @DecimalMin("0.001") BigDecimal quantity,
-            String notes) {
-        }
-
-    public record ProductionJobResponse(
-            UUID id,
-            UUID orderId,
-            ProductionJobStatus status,
-            OffsetDateTime plannedStartAt,
-            OffsetDateTime plannedEndAt,
-            OffsetDateTime startedAt,
-            OffsetDateTime finishedAt,
-            String notes,
-            OffsetDateTime createdAt,
-            OffsetDateTime updatedAt,
-            List<ProductionJobItemResponse> items) {
-
-        static ProductionJobResponse from(ProductionJob productionJob) {
-            return new ProductionJobResponse(
-                    productionJob.id(),
-                    productionJob.orderId(),
-                    productionJob.status(),
-                    productionJob.plannedStartAt(),
-                    productionJob.plannedEndAt(),
-                    productionJob.startedAt(),
-                    productionJob.finishedAt(),
-                    productionJob.notes(),
-                    productionJob.createdAt(),
-                    productionJob.updatedAt(),
-                    productionJob.items().stream().map(ProductionJobItemResponse::from).toList());
-        }
-    }
-
-    public record ProductionJobItemResponse(
-            UUID id,
-            UUID orderItemId,
-            ProductionJobItemStatus status,
-            BigDecimal quantityPlanned,
-            BigDecimal quantityDone,
-            String notes) {
-
-        static ProductionJobItemResponse from(ProductionJobItem item) {
-            return new ProductionJobItemResponse(
-                    item.id(),
-                    item.orderItemId(),
-                    item.status(),
-                    item.quantityPlanned(),
-                    item.quantityDone(),
-                    item.notes());
-        }
-    }
+  }
 }

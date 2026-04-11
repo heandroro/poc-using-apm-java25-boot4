@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public final class GetMaterialUseCase {
 
-    private final MaterialRepository materialRepository;
+  private final MaterialRepository materialRepository;
 
-    public GetMaterialUseCase(MaterialRepository materialRepository) {
-        this.materialRepository = Objects.requireNonNull(materialRepository, "materialRepository must not be null");
-    }
+  public GetMaterialUseCase(MaterialRepository materialRepository) {
+    this.materialRepository =
+        Objects.requireNonNull(materialRepository, "materialRepository must not be null");
+  }
 
-    public Material execute(UUID materialId) {
-        Objects.requireNonNull(materialId, "materialId must not be null");
-        return materialRepository.findById(materialId)
-                .orElseThrow(() -> new NoSuchElementException("material not found"));
-    }
+  public Material execute(UUID materialId) {
+    Objects.requireNonNull(materialId, "materialId must not be null");
+    return materialRepository
+        .findById(materialId)
+        .orElseThrow(() -> new NoSuchElementException("material not found"));
+  }
 }

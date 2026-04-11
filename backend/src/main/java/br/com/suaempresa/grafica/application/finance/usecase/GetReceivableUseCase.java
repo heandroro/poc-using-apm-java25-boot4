@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class GetReceivableUseCase {
 
-    private final ReceivableRepository receivableRepository;
+  private final ReceivableRepository receivableRepository;
 
-    public GetReceivableUseCase(ReceivableRepository receivableRepository) {
-        this.receivableRepository = Objects.requireNonNull(receivableRepository, "receivableRepository must not be null");
-    }
+  public GetReceivableUseCase(ReceivableRepository receivableRepository) {
+    this.receivableRepository =
+        Objects.requireNonNull(receivableRepository, "receivableRepository must not be null");
+  }
 
-    public Receivable execute(UUID receivableId) {
-        Objects.requireNonNull(receivableId, "receivableId must not be null");
-        return receivableRepository.findById(receivableId)
-                .orElseThrow(() -> new NoSuchElementException("receivable not found"));
-    }
+  public Receivable execute(UUID receivableId) {
+    Objects.requireNonNull(receivableId, "receivableId must not be null");
+    return receivableRepository
+        .findById(receivableId)
+        .orElseThrow(() -> new NoSuchElementException("receivable not found"));
+  }
 }

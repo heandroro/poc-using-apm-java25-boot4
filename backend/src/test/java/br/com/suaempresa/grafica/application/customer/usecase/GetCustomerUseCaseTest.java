@@ -19,30 +19,31 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GetCustomerUseCaseTest {
 
-    @Mock
-    private CustomerRepository customerRepository;
+  @Mock private CustomerRepository customerRepository;
 
-    @Test
-    void should_return_customer_when_found() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "Alpha", null, null, OffsetDateTime.now());
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        var useCase = new GetCustomerUseCase(customerRepository);
+  @Test
+  void should_return_customer_when_found() {
+    var customerId = UUID.randomUUID();
+    var customer =
+        Customer.create(
+            customerId, CustomerType.COMPANY, "Alpha", null, null, OffsetDateTime.now());
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    var useCase = new GetCustomerUseCase(customerRepository);
 
-        var result = useCase.execute(customerId);
+    var result = useCase.execute(customerId);
 
-        assertThat(result.id()).isEqualTo(customerId);
-        assertThat(result.name()).isEqualTo("Alpha");
-    }
+    assertThat(result.id()).isEqualTo(customerId);
+    assertThat(result.name()).isEqualTo("Alpha");
+  }
 
-    @Test
-    void should_throw_when_customer_not_found() {
-        var customerId = UUID.randomUUID();
-        given(customerRepository.findById(customerId)).willReturn(Optional.empty());
-        var useCase = new GetCustomerUseCase(customerRepository);
+  @Test
+  void should_throw_when_customer_not_found() {
+    var customerId = UUID.randomUUID();
+    given(customerRepository.findById(customerId)).willReturn(Optional.empty());
+    var useCase = new GetCustomerUseCase(customerRepository);
 
-        assertThatThrownBy(() -> useCase.execute(customerId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("customer not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(customerId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("customer not found");
+  }
 }

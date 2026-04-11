@@ -4,7 +4,4 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record AddCatalogItemMaterialCommand(
-        UUID catalogItemId,
-        UUID materialId,
-        BigDecimal defaultQuantity) {
-}
+    UUID catalogItemId, UUID materialId, BigDecimal defaultQuantity) {}

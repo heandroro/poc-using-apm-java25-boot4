@@ -35,62 +35,62 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 @ExtendWith(MockitoExtension.class)
 class CatalogItemControllerWebMvcTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
+  private final ObjectMapper objectMapper = new ObjectMapper().findAndRegisterModules();
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-    @Mock
-    private CreateCatalogItemUseCase createCatalogItemUseCase;
+  @Mock private CreateCatalogItemUseCase createCatalogItemUseCase;
 
-    @Mock
-    private GetCatalogItemUseCase getCatalogItemUseCase;
+  @Mock private GetCatalogItemUseCase getCatalogItemUseCase;
 
-    @Mock
-    private ListCatalogItemsUseCase listCatalogItemsUseCase;
+  @Mock private ListCatalogItemsUseCase listCatalogItemsUseCase;
 
-    @Mock
-    private UpdateCatalogItemUseCase updateCatalogItemUseCase;
+  @Mock private UpdateCatalogItemUseCase updateCatalogItemUseCase;
 
-    @Mock
-    private ActivateCatalogItemUseCase activateCatalogItemUseCase;
+  @Mock private ActivateCatalogItemUseCase activateCatalogItemUseCase;
 
-    @Mock
-    private DeactivateCatalogItemUseCase deactivateCatalogItemUseCase;
+  @Mock private DeactivateCatalogItemUseCase deactivateCatalogItemUseCase;
 
-    @BeforeEach
-    void setUp() {
-        var validator = new LocalValidatorFactoryBean();
-        validator.afterPropertiesSet();
+  @BeforeEach
+  void setUp() {
+    var validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders.standaloneSetup(new CatalogItemController(
-                        createCatalogItemUseCase,
-                        getCatalogItemUseCase,
-                        listCatalogItemsUseCase,
-                        updateCatalogItemUseCase,
-                        activateCatalogItemUseCase,
-                        deactivateCatalogItemUseCase))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .setValidator(validator)
-                .build();
-    }
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new CatalogItemController(
+                    createCatalogItemUseCase,
+                    getCatalogItemUseCase,
+                    listCatalogItemsUseCase,
+                    updateCatalogItemUseCase,
+                    activateCatalogItemUseCase,
+                    deactivateCatalogItemUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .setValidator(validator)
+            .build();
+  }
 
-    @Test
-    void should_create_catalog_item_when_payload_is_valid() throws Exception {
-        var catalogItemId = UUID.randomUUID();
-        var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
-        var catalogItem = CatalogItem.create(
-                catalogItemId,
-                CatalogItemType.PRODUCT,
-                "SKU-001",
-                "Cartao de Visita",
-                "Impressao offset",
-                "UN",
-                new BigDecimal("29.90"),
-                2,
-                now);
-        given(createCatalogItemUseCase.execute(org.mockito.ArgumentMatchers.any())).willReturn(catalogItem);
+  @Test
+  void should_create_catalog_item_when_payload_is_valid() throws Exception {
+    var catalogItemId = UUID.randomUUID();
+    var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
+    var catalogItem =
+        CatalogItem.create(
+            catalogItemId,
+            CatalogItemType.PRODUCT,
+            "SKU-001",
+            "Cartao de Visita",
+            "Impressao offset",
+            "UN",
+            new BigDecimal("29.90"),
+            2,
+            now);
+    given(createCatalogItemUseCase.execute(org.mockito.ArgumentMatchers.any()))
+        .willReturn(catalogItem);
 
-        var payload = objectMapper.writeValueAsString(new CatalogItemController.CreateCatalogItemRequest(
+    var payload =
+        objectMapper.writeValueAsString(
+            new CatalogItemController.CreateCatalogItemRequest(
                 CatalogItemType.PRODUCT,
                 "SKU-001",
                 "Cartao de Visita",
@@ -99,49 +99,49 @@ class CatalogItemControllerWebMvcTest {
                 new BigDecimal("29.90"),
                 2));
 
-        mockMvc.perform(post("/api/catalog-items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isCreated())
-                .andExpect(header().string("Location", "/api/catalog-items/" + catalogItemId))
-                .andExpect(jsonPath("$.id").value(catalogItemId.toString()))
-                .andExpect(jsonPath("$.name").value("Cartao de Visita"))
-                .andExpect(jsonPath("$.basePrice").value(29.90));
-    }
+    mockMvc
+        .perform(
+            post("/api/catalog-items").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isCreated())
+        .andExpect(header().string("Location", "/api/catalog-items/" + catalogItemId))
+        .andExpect(jsonPath("$.id").value(catalogItemId.toString()))
+        .andExpect(jsonPath("$.name").value("Cartao de Visita"))
+        .andExpect(jsonPath("$.basePrice").value(29.90));
+  }
 
-    @Test
-    void should_return_problem_detail_when_catalog_item_is_not_found() throws Exception {
-        var catalogItemId = UUID.randomUUID();
-        given(getCatalogItemUseCase.execute(catalogItemId))
-                .willThrow(new java.util.NoSuchElementException("catalog item not found"));
+  @Test
+  void should_return_problem_detail_when_catalog_item_is_not_found() throws Exception {
+    var catalogItemId = UUID.randomUUID();
+    given(getCatalogItemUseCase.execute(catalogItemId))
+        .willThrow(new java.util.NoSuchElementException("catalog item not found"));
 
-        mockMvc.perform(get("/api/catalog-items/{catalogItemId}", catalogItemId))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.detail").value("catalog item not found"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
-    }
+    mockMvc
+        .perform(get("/api/catalog-items/{catalogItemId}", catalogItemId))
+        .andExpect(status().isNotFound())
+        .andExpect(jsonPath("$.detail").value("catalog item not found"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/404"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_payload_is_invalid() throws Exception {
-        var payload = objectMapper.writeValueAsString(new CatalogItemController.CreateCatalogItemRequest(
-                null,
-                "SKU-001",
-                "",
-                "Impressao offset",
-                "",
-                new BigDecimal("-1.00"),
-                -1));
+  @Test
+  void should_return_problem_detail_when_payload_is_invalid() throws Exception {
+    var payload =
+        objectMapper.writeValueAsString(
+            new CatalogItemController.CreateCatalogItemRequest(
+                null, "SKU-001", "", "Impressao offset", "", new BigDecimal("-1.00"), -1));
 
-        mockMvc.perform(post("/api/catalog-items")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(payload))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value(anyOf(
+    mockMvc
+        .perform(
+            post("/api/catalog-items").contentType(MediaType.APPLICATION_JSON).content(payload))
+        .andExpect(status().isBadRequest())
+        .andExpect(
+            jsonPath("$.detail")
+                .value(
+                    anyOf(
                         is("basePrice must be greater than or equal to 0.00"),
                         is("name must not be blank"),
                         is("productionLeadDays must be greater than or equal to 0"),
                         is("type must not be null"),
                         is("unit must not be blank"))))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
-    }
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/400"));
+  }
 }

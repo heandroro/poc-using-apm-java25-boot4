@@ -5,9 +5,8 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public record RegisterReceivablePaymentCommand(
-        UUID receivableId,
-        BigDecimal amountPaid,
-        OffsetDateTime paidAt,
-        String paymentMethod,
-        String notes) {
-}
+    UUID receivableId,
+    BigDecimal amountPaid,
+    OffsetDateTime paidAt,
+    String paymentMethod,
+    String notes) {}

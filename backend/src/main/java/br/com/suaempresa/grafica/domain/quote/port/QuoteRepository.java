@@ -7,9 +7,9 @@ import java.util.UUID;
 
 public interface QuoteRepository {
 
-    Optional<Quote> findById(UUID id);
+  Optional<Quote> findById(UUID id);
 
-    List<Quote> findAll();
+  List<Quote> findAll();
 
-    Quote save(Quote quote);
+  Quote save(Quote quote);
 }

@@ -27,35 +27,49 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class PauseProductionJobUseCaseTest {
 
-    @Mock
-    private ProductionJobRepository productionJobRepository;
+  @Mock private ProductionJobRepository productionJobRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_pause_started_job() {
-        var now = OffsetDateTime.now(FIXED_CLOCK);
-        var job = ProductionJob.create(UUID.randomUUID(), UUID.randomUUID(), now, now.plusDays(1), null, now,
-            List.of(new ProductionJobItem(UUID.randomUUID(), UUID.randomUUID(),
-                ProductionJobItemStatus.PENDING, BigDecimal.ONE, BigDecimal.ZERO, null)));
-        job = job.start(now);
-        given(productionJobRepository.findById(job.id())).willReturn(Optional.of(job));
-        given(productionJobRepository.update(any(ProductionJob.class))).willAnswer(inv -> inv.getArgument(0));
-        var useCase = new PauseProductionJobUseCase(productionJobRepository, FIXED_CLOCK);
+  @Test
+  void should_pause_started_job() {
+    var now = OffsetDateTime.now(FIXED_CLOCK);
+    var job =
+        ProductionJob.create(
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            now,
+            now.plusDays(1),
+            null,
+            now,
+            List.of(
+                new ProductionJobItem(
+                    UUID.randomUUID(),
+                    UUID.randomUUID(),
+                    ProductionJobItemStatus.PENDING,
+                    BigDecimal.ONE,
+                    BigDecimal.ZERO,
+                    null)));
+    job = job.start(now);
+    given(productionJobRepository.findById(job.id())).willReturn(Optional.of(job));
+    given(productionJobRepository.update(any(ProductionJob.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+    var useCase = new PauseProductionJobUseCase(productionJobRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(job.id());
+    var result = useCase.execute(job.id());
 
-        assertThat(result.status()).isEqualTo(ProductionJobStatus.PAUSED);
-    }
+    assertThat(result.status()).isEqualTo(ProductionJobStatus.PAUSED);
+  }
 
-    @Test
-    void should_throw_when_job_not_found() {
-        var jobId = UUID.randomUUID();
-        given(productionJobRepository.findById(jobId)).willReturn(Optional.empty());
-        var useCase = new PauseProductionJobUseCase(productionJobRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_job_not_found() {
+    var jobId = UUID.randomUUID();
+    given(productionJobRepository.findById(jobId)).willReturn(Optional.empty());
+    var useCase = new PauseProductionJobUseCase(productionJobRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(jobId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("production job not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(jobId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("production job not found");
+  }
 }

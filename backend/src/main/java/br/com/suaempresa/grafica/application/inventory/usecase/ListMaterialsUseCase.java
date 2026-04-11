@@ -9,13 +9,14 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ListMaterialsUseCase {
 
-    private final MaterialRepository materialRepository;
+  private final MaterialRepository materialRepository;
 
-    public ListMaterialsUseCase(MaterialRepository materialRepository) {
-        this.materialRepository = Objects.requireNonNull(materialRepository, "materialRepository must not be null");
-    }
+  public ListMaterialsUseCase(MaterialRepository materialRepository) {
+    this.materialRepository =
+        Objects.requireNonNull(materialRepository, "materialRepository must not be null");
+  }
 
-    public List<Material> execute() {
-        return materialRepository.findAll();
-    }
+  public List<Material> execute() {
+    return materialRepository.findAll();
+  }
 }

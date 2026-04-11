@@ -22,34 +22,45 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ListCustomerAddressesUseCaseTest {
 
-    @Mock
-    private CustomerRepository customerRepository;
-    @Mock
-    private CustomerAddressRepository customerAddressRepository;
+  @Mock private CustomerRepository customerRepository;
+  @Mock private CustomerAddressRepository customerAddressRepository;
 
-    private static final OffsetDateTime NOW = OffsetDateTime.now();
+  private static final OffsetDateTime NOW = OffsetDateTime.now();
 
-    @Test
-    void should_return_addresses_when_customer_exists() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "C", null, null, NOW);
-        var addr = CustomerAddress.create(UUID.randomUUID(), customerId, "Sede", "Rua", "1", null, "D", "C", "SP", "01000", false, NOW);
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        given(customerAddressRepository.findByCustomerId(customerId)).willReturn(List.of(addr));
-        var useCase = new ListCustomerAddressesUseCase(customerRepository, customerAddressRepository);
+  @Test
+  void should_return_addresses_when_customer_exists() {
+    var customerId = UUID.randomUUID();
+    var customer = Customer.create(customerId, CustomerType.COMPANY, "C", null, null, NOW);
+    var addr =
+        CustomerAddress.create(
+            UUID.randomUUID(),
+            customerId,
+            "Sede",
+            "Rua",
+            "1",
+            null,
+            "D",
+            "C",
+            "SP",
+            "01000",
+            false,
+            NOW);
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    given(customerAddressRepository.findByCustomerId(customerId)).willReturn(List.of(addr));
+    var useCase = new ListCustomerAddressesUseCase(customerRepository, customerAddressRepository);
 
-        var result = useCase.execute(customerId);
+    var result = useCase.execute(customerId);
 
-        assertThat(result).hasSize(1);
-    }
+    assertThat(result).hasSize(1);
+  }
 
-    @Test
-    void should_throw_when_customer_not_found() {
-        var customerId = UUID.randomUUID();
-        given(customerRepository.findById(customerId)).willReturn(Optional.empty());
-        var useCase = new ListCustomerAddressesUseCase(customerRepository, customerAddressRepository);
+  @Test
+  void should_throw_when_customer_not_found() {
+    var customerId = UUID.randomUUID();
+    given(customerRepository.findById(customerId)).willReturn(Optional.empty());
+    var useCase = new ListCustomerAddressesUseCase(customerRepository, customerAddressRepository);
 
-        assertThatThrownBy(() -> useCase.execute(customerId))
-                .isInstanceOf(NoSuchElementException.class);
-    }
+    assertThatThrownBy(() -> useCase.execute(customerId))
+        .isInstanceOf(NoSuchElementException.class);
+  }
 }

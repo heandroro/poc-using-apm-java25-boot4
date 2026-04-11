@@ -9,11 +9,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/system")
 public class SystemController {
 
-    @GetMapping("/ping")
-    SystemStatusResponse ping() {
-        return new SystemStatusResponse("ok", OffsetDateTime.now());
-    }
+  @GetMapping("/ping")
+  SystemStatusResponse ping() {
+    return new SystemStatusResponse("ok", OffsetDateTime.now());
+  }
 
-    record SystemStatusResponse(String status, OffsetDateTime timestamp) {
-    }
+  record SystemStatusResponse(String status, OffsetDateTime timestamp) {}
 }

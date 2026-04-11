@@ -7,9 +7,10 @@ import java.util.UUID;
 
 public interface CatalogItemMaterialRepository {
 
-    Optional<CatalogItemMaterial> findByCatalogItemIdAndMaterialId(UUID catalogItemId, UUID materialId);
+  Optional<CatalogItemMaterial> findByCatalogItemIdAndMaterialId(
+      UUID catalogItemId, UUID materialId);
 
-    List<CatalogItemMaterial> findByCatalogItemId(UUID catalogItemId);
+  List<CatalogItemMaterial> findByCatalogItemId(UUID catalogItemId);
 
-    CatalogItemMaterial save(CatalogItemMaterial catalogItemMaterial);
+  CatalogItemMaterial save(CatalogItemMaterial catalogItemMaterial);
 }

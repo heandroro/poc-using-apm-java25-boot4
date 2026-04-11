@@ -20,30 +20,38 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class GetCatalogItemUseCaseTest {
 
-    @Mock
-    private CatalogItemRepository catalogItemRepository;
+  @Mock private CatalogItemRepository catalogItemRepository;
 
-    @Test
-    void should_return_catalog_item_when_found() {
-        var catalogItemId = UUID.randomUUID();
-        var catalogItem = CatalogItem.create(catalogItemId, CatalogItemType.PRODUCT, "SKU-1", "Banner", "Desc", "un",
-                new BigDecimal("10.00"), 2, OffsetDateTime.now());
-        given(catalogItemRepository.findById(catalogItemId)).willReturn(Optional.of(catalogItem));
-        var useCase = new GetCatalogItemUseCase(catalogItemRepository);
+  @Test
+  void should_return_catalog_item_when_found() {
+    var catalogItemId = UUID.randomUUID();
+    var catalogItem =
+        CatalogItem.create(
+            catalogItemId,
+            CatalogItemType.PRODUCT,
+            "SKU-1",
+            "Banner",
+            "Desc",
+            "un",
+            new BigDecimal("10.00"),
+            2,
+            OffsetDateTime.now());
+    given(catalogItemRepository.findById(catalogItemId)).willReturn(Optional.of(catalogItem));
+    var useCase = new GetCatalogItemUseCase(catalogItemRepository);
 
-        var result = useCase.execute(catalogItemId);
+    var result = useCase.execute(catalogItemId);
 
-        assertThat(result.id()).isEqualTo(catalogItemId);
-    }
+    assertThat(result.id()).isEqualTo(catalogItemId);
+  }
 
-    @Test
-    void should_throw_when_catalog_item_not_found() {
-        var catalogItemId = UUID.randomUUID();
-        given(catalogItemRepository.findById(catalogItemId)).willReturn(Optional.empty());
-        var useCase = new GetCatalogItemUseCase(catalogItemRepository);
+  @Test
+  void should_throw_when_catalog_item_not_found() {
+    var catalogItemId = UUID.randomUUID();
+    given(catalogItemRepository.findById(catalogItemId)).willReturn(Optional.empty());
+    var useCase = new GetCatalogItemUseCase(catalogItemRepository);
 
-        assertThatThrownBy(() -> useCase.execute(catalogItemId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("catalog item not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(catalogItemId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("catalog item not found");
+  }
 }

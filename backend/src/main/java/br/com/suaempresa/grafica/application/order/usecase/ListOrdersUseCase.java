@@ -9,13 +9,14 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ListOrdersUseCase {
 
-    private final OrderRepository orderRepository;
+  private final OrderRepository orderRepository;
 
-    public ListOrdersUseCase(OrderRepository orderRepository) {
-        this.orderRepository = Objects.requireNonNull(orderRepository, "orderRepository must not be null");
-    }
+  public ListOrdersUseCase(OrderRepository orderRepository) {
+    this.orderRepository =
+        Objects.requireNonNull(orderRepository, "orderRepository must not be null");
+  }
 
-    public List<Order> execute() {
-        return orderRepository.findAll();
-    }
+  public List<Order> execute() {
+    return orderRepository.findAll();
+  }
 }

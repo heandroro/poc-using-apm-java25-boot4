@@ -6,7 +6,7 @@ import java.util.UUID;
 
 public interface InventoryMovementRepository {
 
-    InventoryMovement save(InventoryMovement inventoryMovement);
+  InventoryMovement save(InventoryMovement inventoryMovement);
 
-    List<InventoryMovement> findByMaterialId(UUID materialId);
+  List<InventoryMovement> findByMaterialId(UUID materialId);
 }

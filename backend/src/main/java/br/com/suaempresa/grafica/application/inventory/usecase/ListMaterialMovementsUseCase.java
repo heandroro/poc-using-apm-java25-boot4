@@ -12,20 +12,24 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ListMaterialMovementsUseCase {
 
-    private final MaterialRepository materialRepository;
-    private final InventoryMovementRepository inventoryMovementRepository;
+  private final MaterialRepository materialRepository;
+  private final InventoryMovementRepository inventoryMovementRepository;
 
-    public ListMaterialMovementsUseCase(
-            MaterialRepository materialRepository,
-            InventoryMovementRepository inventoryMovementRepository) {
-        this.materialRepository = Objects.requireNonNull(materialRepository, "materialRepository must not be null");
-        this.inventoryMovementRepository = Objects.requireNonNull(inventoryMovementRepository, "inventoryMovementRepository must not be null");
-    }
+  public ListMaterialMovementsUseCase(
+      MaterialRepository materialRepository,
+      InventoryMovementRepository inventoryMovementRepository) {
+    this.materialRepository =
+        Objects.requireNonNull(materialRepository, "materialRepository must not be null");
+    this.inventoryMovementRepository =
+        Objects.requireNonNull(
+            inventoryMovementRepository, "inventoryMovementRepository must not be null");
+  }
 
-    public List<InventoryMovement> execute(UUID materialId) {
-        Objects.requireNonNull(materialId, "materialId must not be null");
-        materialRepository.findById(materialId)
-                .orElseThrow(() -> new NoSuchElementException("material not found"));
-        return inventoryMovementRepository.findByMaterialId(materialId);
-    }
+  public List<InventoryMovement> execute(UUID materialId) {
+    Objects.requireNonNull(materialId, "materialId must not be null");
+    materialRepository
+        .findById(materialId)
+        .orElseThrow(() -> new NoSuchElementException("material not found"));
+    return inventoryMovementRepository.findByMaterialId(materialId);
+  }
 }

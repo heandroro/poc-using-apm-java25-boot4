@@ -12,19 +12,22 @@ import org.springframework.stereotype.Component;
 @Component
 public final class RejectQuoteUseCase {
 
-    private final QuoteRepository quoteRepository;
-    private final Clock clock;
+  private final QuoteRepository quoteRepository;
+  private final Clock clock;
 
-    public RejectQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
-        this.quoteRepository = Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  public RejectQuoteUseCase(QuoteRepository quoteRepository, Clock clock) {
+    this.quoteRepository =
+        Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    public Quote execute(UUID quoteId) {
-        Objects.requireNonNull(quoteId, "quoteId must not be null");
-        var quote = quoteRepository.findById(quoteId)
-                .orElseThrow(() -> new NoSuchElementException("quote not found"));
-        quote.reject(OffsetDateTime.now(clock));
-        return quoteRepository.save(quote);
-    }
+  public Quote execute(UUID quoteId) {
+    Objects.requireNonNull(quoteId, "quoteId must not be null");
+    var quote =
+        quoteRepository
+            .findById(quoteId)
+            .orElseThrow(() -> new NoSuchElementException("quote not found"));
+    quote.reject(OffsetDateTime.now(clock));
+    return quoteRepository.save(quote);
+  }
 }

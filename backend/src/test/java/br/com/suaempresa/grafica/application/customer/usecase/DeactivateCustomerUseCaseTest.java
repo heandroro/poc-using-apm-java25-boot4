@@ -23,34 +23,42 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class DeactivateCustomerUseCaseTest {
 
-    @Mock
-    private CustomerRepository customerRepository;
+  @Mock private CustomerRepository customerRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_deactivate_active_customer() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "Customer", null, null, OffsetDateTime.now(FIXED_CLOCK));
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        given(customerRepository.update(any(Customer.class))).willAnswer(inv -> inv.getArgument(0));
-        var useCase = new DeactivateCustomerUseCase(customerRepository, FIXED_CLOCK);
+  @Test
+  void should_deactivate_active_customer() {
+    var customerId = UUID.randomUUID();
+    var customer =
+        Customer.create(
+            customerId,
+            CustomerType.COMPANY,
+            "Customer",
+            null,
+            null,
+            OffsetDateTime.now(FIXED_CLOCK));
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    given(customerRepository.update(any(Customer.class))).willAnswer(inv -> inv.getArgument(0));
+    var useCase = new DeactivateCustomerUseCase(customerRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(customerId);
+    var result = useCase.execute(customerId);
 
-        assertThat(result.active()).isFalse();
-        verify(customerRepository).update(any(Customer.class));
-    }
+    assertThat(result.active()).isFalse();
+    verify(customerRepository).update(any(Customer.class));
+  }
 
-    @Test
-    void should_throw_when_already_inactive() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
-        customer.deactivate(OffsetDateTime.now(FIXED_CLOCK));
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        var useCase = new DeactivateCustomerUseCase(customerRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_already_inactive() {
+    var customerId = UUID.randomUUID();
+    var customer =
+        Customer.create(
+            customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
+    customer.deactivate(OffsetDateTime.now(FIXED_CLOCK));
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    var useCase = new DeactivateCustomerUseCase(customerRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(customerId))
-                .isInstanceOf(IllegalStateException.class);
-    }
+    assertThatThrownBy(() -> useCase.execute(customerId)).isInstanceOf(IllegalStateException.class);
+  }
 }

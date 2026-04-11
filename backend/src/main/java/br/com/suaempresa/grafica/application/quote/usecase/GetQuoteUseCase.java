@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public final class GetQuoteUseCase {
 
-    private final QuoteRepository quoteRepository;
+  private final QuoteRepository quoteRepository;
 
-    public GetQuoteUseCase(QuoteRepository quoteRepository) {
-        this.quoteRepository = Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
-    }
+  public GetQuoteUseCase(QuoteRepository quoteRepository) {
+    this.quoteRepository =
+        Objects.requireNonNull(quoteRepository, "quoteRepository must not be null");
+  }
 
-    public Quote execute(UUID quoteId) {
-        Objects.requireNonNull(quoteId, "quoteId must not be null");
-        return quoteRepository.findById(quoteId)
-                .orElseThrow(() -> new NoSuchElementException("quote not found"));
-    }
+  public Quote execute(UUID quoteId) {
+    Objects.requireNonNull(quoteId, "quoteId must not be null");
+    return quoteRepository
+        .findById(quoteId)
+        .orElseThrow(() -> new NoSuchElementException("quote not found"));
+  }
 }

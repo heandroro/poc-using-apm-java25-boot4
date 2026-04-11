@@ -7,15 +7,15 @@ import java.util.UUID;
 
 public interface CustomerAddressRepository {
 
-    Optional<CustomerAddress> findById(UUID id);
+  Optional<CustomerAddress> findById(UUID id);
 
-    List<CustomerAddress> findByCustomerId(UUID customerId);
+  List<CustomerAddress> findByCustomerId(UUID customerId);
 
-    CustomerAddress save(CustomerAddress customerAddress);
+  CustomerAddress save(CustomerAddress customerAddress);
 
-    CustomerAddress update(CustomerAddress customerAddress);
+  CustomerAddress update(CustomerAddress customerAddress);
 
-    void clearPrimaryFlag(UUID customerId);
+  void clearPrimaryFlag(UUID customerId);
 
-    void deleteById(UUID id);
+  void deleteById(UUID id);
 }

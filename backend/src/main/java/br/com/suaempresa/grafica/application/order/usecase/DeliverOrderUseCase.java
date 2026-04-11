@@ -12,19 +12,22 @@ import org.springframework.stereotype.Component;
 @Component
 public final class DeliverOrderUseCase {
 
-    private final OrderRepository orderRepository;
-    private final Clock clock;
+  private final OrderRepository orderRepository;
+  private final Clock clock;
 
-    public DeliverOrderUseCase(OrderRepository orderRepository, Clock clock) {
-        this.orderRepository = Objects.requireNonNull(orderRepository, "orderRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  public DeliverOrderUseCase(OrderRepository orderRepository, Clock clock) {
+    this.orderRepository =
+        Objects.requireNonNull(orderRepository, "orderRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    public Order execute(UUID orderId) {
-        Objects.requireNonNull(orderId, "orderId must not be null");
-        var order = orderRepository.findById(orderId)
-                .orElseThrow(() -> new NoSuchElementException("order not found"));
-        order.deliver(OffsetDateTime.now(clock));
-        return orderRepository.save(order);
-    }
+  public Order execute(UUID orderId) {
+    Objects.requireNonNull(orderId, "orderId must not be null");
+    var order =
+        orderRepository
+            .findById(orderId)
+            .orElseThrow(() -> new NoSuchElementException("order not found"));
+    order.deliver(OffsetDateTime.now(clock));
+    return orderRepository.save(order);
+  }
 }

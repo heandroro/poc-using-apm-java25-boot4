@@ -26,50 +26,72 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class AssignRoleToUserUseCaseTest {
 
-    @Mock
-    private UserAccountRepository userAccountRepository;
-    @Mock
-    private RoleRepository roleRepository;
+  @Mock private UserAccountRepository userAccountRepository;
+  @Mock private RoleRepository roleRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_assign_role_when_user_does_not_have_it() {
-        var userId = UUID.randomUUID();
-        var user = UserAccount.create(userId, "User", "user@test.com", "$hash", Set.of(RoleCode.SALES), OffsetDateTime.now(FIXED_CLOCK));
-        given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
-        given(roleRepository.findByCodes(Set.of(RoleCode.ADMIN)))
-                .willReturn(Map.of(RoleCode.ADMIN, new SystemRole(UUID.randomUUID(), RoleCode.ADMIN, "Admin")));
-        given(userAccountRepository.update(any(UserAccount.class))).willAnswer(inv -> inv.getArgument(0));
-        var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
+  @Test
+  void should_assign_role_when_user_does_not_have_it() {
+    var userId = UUID.randomUUID();
+    var user =
+        UserAccount.create(
+            userId,
+            "User",
+            "user@test.com",
+            "$hash",
+            Set.of(RoleCode.SALES),
+            OffsetDateTime.now(FIXED_CLOCK));
+    given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
+    given(roleRepository.findByCodes(Set.of(RoleCode.ADMIN)))
+        .willReturn(
+            Map.of(RoleCode.ADMIN, new SystemRole(UUID.randomUUID(), RoleCode.ADMIN, "Admin")));
+    given(userAccountRepository.update(any(UserAccount.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+    var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(userId, RoleCode.ADMIN);
+    var result = useCase.execute(userId, RoleCode.ADMIN);
 
-        assertThat(result.roles()).containsExactlyInAnyOrder(RoleCode.SALES, RoleCode.ADMIN);
-    }
+    assertThat(result.roles()).containsExactlyInAnyOrder(RoleCode.SALES, RoleCode.ADMIN);
+  }
 
-    @Test
-    void should_throw_when_user_already_has_role() {
-        var userId = UUID.randomUUID();
-        var user = UserAccount.create(userId, "User", "user@test.com", "$hash", Set.of(RoleCode.ADMIN), OffsetDateTime.now(FIXED_CLOCK));
-        given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
-        var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_user_already_has_role() {
+    var userId = UUID.randomUUID();
+    var user =
+        UserAccount.create(
+            userId,
+            "User",
+            "user@test.com",
+            "$hash",
+            Set.of(RoleCode.ADMIN),
+            OffsetDateTime.now(FIXED_CLOCK));
+    given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
+    var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(userId, RoleCode.ADMIN))
-                .isInstanceOf(IllegalStateException.class)
-                .hasMessage("user already has role");
-    }
+    assertThatThrownBy(() -> useCase.execute(userId, RoleCode.ADMIN))
+        .isInstanceOf(IllegalStateException.class)
+        .hasMessage("user already has role");
+  }
 
-    @Test
-    void should_throw_when_role_is_invalid() {
-        var userId = UUID.randomUUID();
-        var user = UserAccount.create(userId, "User", "user@test.com", "$hash", Set.of(RoleCode.SALES), OffsetDateTime.now(FIXED_CLOCK));
-        given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
-        given(roleRepository.findByCodes(Set.of(RoleCode.ADMIN))).willReturn(Map.of());
-        var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_role_is_invalid() {
+    var userId = UUID.randomUUID();
+    var user =
+        UserAccount.create(
+            userId,
+            "User",
+            "user@test.com",
+            "$hash",
+            Set.of(RoleCode.SALES),
+            OffsetDateTime.now(FIXED_CLOCK));
+    given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
+    given(roleRepository.findByCodes(Set.of(RoleCode.ADMIN))).willReturn(Map.of());
+    var useCase = new AssignRoleToUserUseCase(userAccountRepository, roleRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(userId, RoleCode.ADMIN))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("role is invalid");
-    }
+    assertThatThrownBy(() -> useCase.execute(userId, RoleCode.ADMIN))
+        .isInstanceOf(IllegalArgumentException.class)
+        .hasMessage("role is invalid");
+  }
 }

@@ -27,51 +27,77 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class CreateCustomerAddressUseCaseTest {
 
-    @Mock
-    private CustomerRepository customerRepository;
-    @Mock
-    private CustomerAddressRepository customerAddressRepository;
+  @Mock private CustomerRepository customerRepository;
+  @Mock private CustomerAddressRepository customerAddressRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_create_address_when_customer_exists() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        given(customerAddressRepository.save(any(CustomerAddress.class))).willAnswer(inv -> inv.getArgument(0));
-        var command = new CreateCustomerAddressCommand(customerId, "Sede", "Rua A", "100", null, "Centro", "SP City", "SP", "01000000", false);
-        var useCase = new CreateCustomerAddressUseCase(customerRepository, customerAddressRepository, FIXED_CLOCK);
+  @Test
+  void should_create_address_when_customer_exists() {
+    var customerId = UUID.randomUUID();
+    var customer =
+        Customer.create(
+            customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    given(customerAddressRepository.save(any(CustomerAddress.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+    var command =
+        new CreateCustomerAddressCommand(
+            customerId, "Sede", "Rua A", "100", null, "Centro", "SP City", "SP", "01000000", false);
+    var useCase =
+        new CreateCustomerAddressUseCase(
+            customerRepository, customerAddressRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(command);
+    var result = useCase.execute(command);
 
-        assertThat(result.label()).isEqualTo("Sede");
-        assertThat(result.customerId()).isEqualTo(customerId);
-        verify(customerAddressRepository).save(any(CustomerAddress.class));
-    }
+    assertThat(result.label()).isEqualTo("Sede");
+    assertThat(result.customerId()).isEqualTo(customerId);
+    verify(customerAddressRepository).save(any(CustomerAddress.class));
+  }
 
-    @Test
-    void should_clear_primary_flag_when_new_address_is_primary() {
-        var customerId = UUID.randomUUID();
-        var customer = Customer.create(customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
-        given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
-        given(customerAddressRepository.save(any(CustomerAddress.class))).willAnswer(inv -> inv.getArgument(0));
-        var command = new CreateCustomerAddressCommand(customerId, "Sede", "Rua A", "100", null, "Centro", "SP City", "SP", "01000000", true);
-        var useCase = new CreateCustomerAddressUseCase(customerRepository, customerAddressRepository, FIXED_CLOCK);
+  @Test
+  void should_clear_primary_flag_when_new_address_is_primary() {
+    var customerId = UUID.randomUUID();
+    var customer =
+        Customer.create(
+            customerId, CustomerType.COMPANY, "C", null, null, OffsetDateTime.now(FIXED_CLOCK));
+    given(customerRepository.findById(customerId)).willReturn(Optional.of(customer));
+    given(customerAddressRepository.save(any(CustomerAddress.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+    var command =
+        new CreateCustomerAddressCommand(
+            customerId, "Sede", "Rua A", "100", null, "Centro", "SP City", "SP", "01000000", true);
+    var useCase =
+        new CreateCustomerAddressUseCase(
+            customerRepository, customerAddressRepository, FIXED_CLOCK);
 
-        useCase.execute(command);
+    useCase.execute(command);
 
-        verify(customerAddressRepository).clearPrimaryFlag(customerId);
-    }
+    verify(customerAddressRepository).clearPrimaryFlag(customerId);
+  }
 
-    @Test
-    void should_throw_when_customer_not_found() {
-        var command = new CreateCustomerAddressCommand(UUID.randomUUID(), "Sede", "Rua A", "100", null, "Centro", "SP City", "SP", "01000000", false);
-        given(customerRepository.findById(command.customerId())).willReturn(Optional.empty());
-        var useCase = new CreateCustomerAddressUseCase(customerRepository, customerAddressRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_customer_not_found() {
+    var command =
+        new CreateCustomerAddressCommand(
+            UUID.randomUUID(),
+            "Sede",
+            "Rua A",
+            "100",
+            null,
+            "Centro",
+            "SP City",
+            "SP",
+            "01000000",
+            false);
+    given(customerRepository.findById(command.customerId())).willReturn(Optional.empty());
+    var useCase =
+        new CreateCustomerAddressUseCase(
+            customerRepository, customerAddressRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(command))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("customer not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(command))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("customer not found");
+  }
 }

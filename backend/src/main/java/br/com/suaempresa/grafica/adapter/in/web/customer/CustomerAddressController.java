@@ -29,27 +29,28 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/customers/{customerId}/addresses")
 public class CustomerAddressController {
 
-    private final CreateCustomerAddressUseCase createCustomerAddressUseCase;
-    private final UpdateCustomerAddressUseCase updateCustomerAddressUseCase;
-    private final DeleteCustomerAddressUseCase deleteCustomerAddressUseCase;
-    private final ListCustomerAddressesUseCase listCustomerAddressesUseCase;
+  private final CreateCustomerAddressUseCase createCustomerAddressUseCase;
+  private final UpdateCustomerAddressUseCase updateCustomerAddressUseCase;
+  private final DeleteCustomerAddressUseCase deleteCustomerAddressUseCase;
+  private final ListCustomerAddressesUseCase listCustomerAddressesUseCase;
 
-    public CustomerAddressController(
-            CreateCustomerAddressUseCase createCustomerAddressUseCase,
-            UpdateCustomerAddressUseCase updateCustomerAddressUseCase,
-            DeleteCustomerAddressUseCase deleteCustomerAddressUseCase,
-            ListCustomerAddressesUseCase listCustomerAddressesUseCase) {
-        this.createCustomerAddressUseCase = createCustomerAddressUseCase;
-        this.updateCustomerAddressUseCase = updateCustomerAddressUseCase;
-        this.deleteCustomerAddressUseCase = deleteCustomerAddressUseCase;
-        this.listCustomerAddressesUseCase = listCustomerAddressesUseCase;
-    }
+  public CustomerAddressController(
+      CreateCustomerAddressUseCase createCustomerAddressUseCase,
+      UpdateCustomerAddressUseCase updateCustomerAddressUseCase,
+      DeleteCustomerAddressUseCase deleteCustomerAddressUseCase,
+      ListCustomerAddressesUseCase listCustomerAddressesUseCase) {
+    this.createCustomerAddressUseCase = createCustomerAddressUseCase;
+    this.updateCustomerAddressUseCase = updateCustomerAddressUseCase;
+    this.deleteCustomerAddressUseCase = deleteCustomerAddressUseCase;
+    this.listCustomerAddressesUseCase = listCustomerAddressesUseCase;
+  }
 
-    @PostMapping
-    ResponseEntity<CustomerAddressResponse> create(
-            @PathVariable UUID customerId,
-            @Valid @RequestBody CreateCustomerAddressRequest request) {
-        var address = createCustomerAddressUseCase.execute(new CreateCustomerAddressCommand(
+  @PostMapping
+  ResponseEntity<CustomerAddressResponse> create(
+      @PathVariable UUID customerId, @Valid @RequestBody CreateCustomerAddressRequest request) {
+    var address =
+        createCustomerAddressUseCase.execute(
+            new CreateCustomerAddressCommand(
                 customerId,
                 request.label(),
                 request.street(),
@@ -60,21 +61,26 @@ public class CustomerAddressController {
                 request.state(),
                 request.zipCode(),
                 request.primary()));
-        return ResponseEntity.created(URI.create("/api/customers/" + customerId + "/addresses/" + address.id()))
-                .body(CustomerAddressResponse.from(address));
-    }
+    return ResponseEntity.created(
+            URI.create("/api/customers/" + customerId + "/addresses/" + address.id()))
+        .body(CustomerAddressResponse.from(address));
+  }
 
-    @GetMapping
-    List<CustomerAddressResponse> list(@PathVariable UUID customerId) {
-        return listCustomerAddressesUseCase.execute(customerId).stream().map(CustomerAddressResponse::from).toList();
-    }
+  @GetMapping
+  List<CustomerAddressResponse> list(@PathVariable UUID customerId) {
+    return listCustomerAddressesUseCase.execute(customerId).stream()
+        .map(CustomerAddressResponse::from)
+        .toList();
+  }
 
-    @PutMapping("/{addressId}")
-    CustomerAddressResponse update(
-            @PathVariable UUID customerId,
-            @PathVariable UUID addressId,
-            @Valid @RequestBody UpdateCustomerAddressRequest request) {
-        return CustomerAddressResponse.from(updateCustomerAddressUseCase.execute(new UpdateCustomerAddressCommand(
+  @PutMapping("/{addressId}")
+  CustomerAddressResponse update(
+      @PathVariable UUID customerId,
+      @PathVariable UUID addressId,
+      @Valid @RequestBody UpdateCustomerAddressRequest request) {
+    return CustomerAddressResponse.from(
+        updateCustomerAddressUseCase.execute(
+            new UpdateCustomerAddressCommand(
                 customerId,
                 addressId,
                 request.label(),
@@ -86,68 +92,66 @@ public class CustomerAddressController {
                 request.state(),
                 request.zipCode(),
                 request.primary())));
-    }
+  }
 
-    @DeleteMapping("/{addressId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    void delete(@PathVariable UUID customerId, @PathVariable UUID addressId) {
-        deleteCustomerAddressUseCase.execute(customerId, addressId);
-    }
+  @DeleteMapping("/{addressId}")
+  @ResponseStatus(HttpStatus.NO_CONTENT)
+  void delete(@PathVariable UUID customerId, @PathVariable UUID addressId) {
+    deleteCustomerAddressUseCase.execute(customerId, addressId);
+  }
 
-    public record CreateCustomerAddressRequest(
-            @NotBlank String label,
-            @NotBlank String street,
-            @NotBlank String number,
-            String complement,
-            @NotBlank String district,
-            @NotBlank String city,
-            @NotBlank String state,
-            @NotBlank String zipCode,
-            boolean primary) {
-    }
+  public record CreateCustomerAddressRequest(
+      @NotBlank String label,
+      @NotBlank String street,
+      @NotBlank String number,
+      String complement,
+      @NotBlank String district,
+      @NotBlank String city,
+      @NotBlank String state,
+      @NotBlank String zipCode,
+      boolean primary) {}
 
-    public record UpdateCustomerAddressRequest(
-            @NotBlank String label,
-            @NotBlank String street,
-            @NotBlank String number,
-            String complement,
-            @NotBlank String district,
-            @NotBlank String city,
-            @NotBlank String state,
-            @NotBlank String zipCode,
-            boolean primary) {
-    }
+  public record UpdateCustomerAddressRequest(
+      @NotBlank String label,
+      @NotBlank String street,
+      @NotBlank String number,
+      String complement,
+      @NotBlank String district,
+      @NotBlank String city,
+      @NotBlank String state,
+      @NotBlank String zipCode,
+      boolean primary) {}
 
-    public record CustomerAddressResponse(
-            UUID id,
-            UUID customerId,
-            String label,
-            String street,
-            String number,
-            String complement,
-            String district,
-            String city,
-            String state,
-            String zipCode,
-            boolean primary,
-            OffsetDateTime createdAt,
-            OffsetDateTime updatedAt) {
+  public record CustomerAddressResponse(
+      UUID id,
+      UUID customerId,
+      String label,
+      String street,
+      String number,
+      String complement,
+      String district,
+      String city,
+      String state,
+      String zipCode,
+      boolean primary,
+      OffsetDateTime createdAt,
+      OffsetDateTime updatedAt) {
 
-        static CustomerAddressResponse from(CustomerAddress customerAddress) {
-            return new CustomerAddressResponse(
-                    customerAddress.id(),
-                    customerAddress.customerId(),
-                    customerAddress.label(),
-                    customerAddress.street(),
-                    customerAddress.number(),
-                    customerAddress.complement().orElse(null),
-                    customerAddress.district(),
-                    customerAddress.city(),
-                    customerAddress.state(),
-                    customerAddress.zipCode(),
-                    customerAddress.primary(),
-                    customerAddress.createdAt(),
-                    customerAddress.updatedAt());
-        }
+    static CustomerAddressResponse from(CustomerAddress customerAddress) {
+      return new CustomerAddressResponse(
+          customerAddress.id(),
+          customerAddress.customerId(),
+          customerAddress.label(),
+          customerAddress.street(),
+          customerAddress.number(),
+          customerAddress.complement().orElse(null),
+          customerAddress.district(),
+          customerAddress.city(),
+          customerAddress.state(),
+          customerAddress.zipCode(),
+          customerAddress.primary(),
+          customerAddress.createdAt(),
+          customerAddress.updatedAt());
     }
+  }
 }

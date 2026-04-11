@@ -13,21 +13,21 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/roles")
 public class RoleController {
 
-    private final ListRolesUseCase listRolesUseCase;
+  private final ListRolesUseCase listRolesUseCase;
 
-    public RoleController(ListRolesUseCase listRolesUseCase) {
-        this.listRolesUseCase = listRolesUseCase;
+  public RoleController(ListRolesUseCase listRolesUseCase) {
+    this.listRolesUseCase = listRolesUseCase;
+  }
+
+  @GetMapping
+  List<RoleResponse> list() {
+    return listRolesUseCase.execute().stream().map(RoleResponse::from).toList();
+  }
+
+  public record RoleResponse(UUID id, RoleCode code, String description) {
+
+    static RoleResponse from(SystemRole role) {
+      return new RoleResponse(role.id(), role.code(), role.description());
     }
-
-    @GetMapping
-    List<RoleResponse> list() {
-        return listRolesUseCase.execute().stream().map(RoleResponse::from).toList();
-    }
-
-    public record RoleResponse(UUID id, RoleCode code, String description) {
-
-        static RoleResponse from(SystemRole role) {
-            return new RoleResponse(role.id(), role.code(), role.description());
-        }
-    }
+  }
 }

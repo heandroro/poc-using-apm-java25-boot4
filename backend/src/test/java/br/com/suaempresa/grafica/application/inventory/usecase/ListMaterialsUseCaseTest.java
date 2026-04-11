@@ -17,27 +17,34 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ListMaterialsUseCaseTest {
 
-    @Mock
-    private MaterialRepository materialRepository;
+  @Mock private MaterialRepository materialRepository;
 
-    @Test
-    void should_return_all_materials() {
-        var material = Material.create(UUID.randomUUID(), "SKU-1", "Papel", "kg", BigDecimal.ONE, new BigDecimal("5.00"), OffsetDateTime.now());
-        given(materialRepository.findAll()).willReturn(List.of(material));
-        var useCase = new ListMaterialsUseCase(materialRepository);
+  @Test
+  void should_return_all_materials() {
+    var material =
+        Material.create(
+            UUID.randomUUID(),
+            "SKU-1",
+            "Papel",
+            "kg",
+            BigDecimal.ONE,
+            new BigDecimal("5.00"),
+            OffsetDateTime.now());
+    given(materialRepository.findAll()).willReturn(List.of(material));
+    var useCase = new ListMaterialsUseCase(materialRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).hasSize(1);
-    }
+    assertThat(result).hasSize(1);
+  }
 
-    @Test
-    void should_return_empty_list_when_no_materials() {
-        given(materialRepository.findAll()).willReturn(List.of());
-        var useCase = new ListMaterialsUseCase(materialRepository);
+  @Test
+  void should_return_empty_list_when_no_materials() {
+    given(materialRepository.findAll()).willReturn(List.of());
+    var useCase = new ListMaterialsUseCase(materialRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).isEmpty();
-    }
+    assertThat(result).isEmpty();
+  }
 }

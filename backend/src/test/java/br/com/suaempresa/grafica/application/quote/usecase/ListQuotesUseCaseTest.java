@@ -21,32 +21,33 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ListQuotesUseCaseTest {
 
-    @Mock
-    private QuoteRepository quoteRepository;
+  @Mock private QuoteRepository quoteRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_return_all_quotes() {
-        var now = OffsetDateTime.now(FIXED_CLOCK);
-        var items = List.of(new QuoteItem(UUID.randomUUID(), null, "Item", 1,
-                Money.of("10.00"), Money.of("0.00")));
-        var quote = Quote.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), items, now);
-        given(quoteRepository.findAll()).willReturn(List.of(quote));
-        var useCase = new ListQuotesUseCase(quoteRepository);
+  @Test
+  void should_return_all_quotes() {
+    var now = OffsetDateTime.now(FIXED_CLOCK);
+    var items =
+        List.of(
+            new QuoteItem(UUID.randomUUID(), null, "Item", 1, Money.of("10.00"), Money.of("0.00")));
+    var quote = Quote.create(UUID.randomUUID(), UUID.randomUUID(), UUID.randomUUID(), items, now);
+    given(quoteRepository.findAll()).willReturn(List.of(quote));
+    var useCase = new ListQuotesUseCase(quoteRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).hasSize(1);
-    }
+    assertThat(result).hasSize(1);
+  }
 
-    @Test
-    void should_return_empty_list_when_no_quotes() {
-        given(quoteRepository.findAll()).willReturn(List.of());
-        var useCase = new ListQuotesUseCase(quoteRepository);
+  @Test
+  void should_return_empty_list_when_no_quotes() {
+    given(quoteRepository.findAll()).willReturn(List.of());
+    var useCase = new ListQuotesUseCase(quoteRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).isEmpty();
-    }
+    assertThat(result).isEmpty();
+  }
 }

@@ -4,7 +4,4 @@ import java.util.List;
 import java.util.UUID;
 
 public record UpdateQuoteCommand(
-        UUID quoteId,
-        UUID customerId,
-        List<CreateQuoteItemCommand> items) {
-}
+    UUID quoteId, UUID customerId, List<CreateQuoteItemCommand> items) {}

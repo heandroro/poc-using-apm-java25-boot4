@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public final class GetOrderUseCase {
 
-    private final OrderRepository orderRepository;
+  private final OrderRepository orderRepository;
 
-    public GetOrderUseCase(OrderRepository orderRepository) {
-        this.orderRepository = Objects.requireNonNull(orderRepository, "orderRepository must not be null");
-    }
+  public GetOrderUseCase(OrderRepository orderRepository) {
+    this.orderRepository =
+        Objects.requireNonNull(orderRepository, "orderRepository must not be null");
+  }
 
-    public Order execute(UUID orderId) {
-        Objects.requireNonNull(orderId, "orderId must not be null");
-        return orderRepository.findById(orderId)
-                .orElseThrow(() -> new NoSuchElementException("order not found"));
-    }
+  public Order execute(UUID orderId) {
+    Objects.requireNonNull(orderId, "orderId must not be null");
+    return orderRepository
+        .findById(orderId)
+        .orElseThrow(() -> new NoSuchElementException("order not found"));
+  }
 }

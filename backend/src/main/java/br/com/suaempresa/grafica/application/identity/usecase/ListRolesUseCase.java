@@ -9,13 +9,13 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ListRolesUseCase {
 
-    private final RoleRepository roleRepository;
+  private final RoleRepository roleRepository;
 
-    public ListRolesUseCase(RoleRepository roleRepository) {
-        this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
-    }
+  public ListRolesUseCase(RoleRepository roleRepository) {
+    this.roleRepository = Objects.requireNonNull(roleRepository, "roleRepository must not be null");
+  }
 
-    public List<SystemRole> execute() {
-        return roleRepository.findAll();
-    }
+  public List<SystemRole> execute() {
+    return roleRepository.findAll();
+  }
 }

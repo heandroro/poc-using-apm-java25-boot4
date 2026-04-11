@@ -8,7 +8,6 @@ import br.com.suaempresa.grafica.application.catalog.usecase.DeactivateCatalogIt
 import br.com.suaempresa.grafica.application.catalog.usecase.GetCatalogItemUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.ListCatalogItemsUseCase;
 import br.com.suaempresa.grafica.application.catalog.usecase.UpdateCatalogItemUseCase;
-import br.com.suaempresa.grafica.domain.catalog.model.CatalogItem;
 import br.com.suaempresa.grafica.domain.catalog.model.CatalogItemType;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
@@ -34,31 +33,33 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/catalog-items")
 public class CatalogItemController {
 
-    private final CreateCatalogItemUseCase createCatalogItemUseCase;
-    private final GetCatalogItemUseCase getCatalogItemUseCase;
-    private final ListCatalogItemsUseCase listCatalogItemsUseCase;
-    private final UpdateCatalogItemUseCase updateCatalogItemUseCase;
-    private final ActivateCatalogItemUseCase activateCatalogItemUseCase;
-    private final DeactivateCatalogItemUseCase deactivateCatalogItemUseCase;
+  private final CreateCatalogItemUseCase createCatalogItemUseCase;
+  private final GetCatalogItemUseCase getCatalogItemUseCase;
+  private final ListCatalogItemsUseCase listCatalogItemsUseCase;
+  private final UpdateCatalogItemUseCase updateCatalogItemUseCase;
+  private final ActivateCatalogItemUseCase activateCatalogItemUseCase;
+  private final DeactivateCatalogItemUseCase deactivateCatalogItemUseCase;
 
-    public CatalogItemController(
-            CreateCatalogItemUseCase createCatalogItemUseCase,
-            GetCatalogItemUseCase getCatalogItemUseCase,
-            ListCatalogItemsUseCase listCatalogItemsUseCase,
-            UpdateCatalogItemUseCase updateCatalogItemUseCase,
-            ActivateCatalogItemUseCase activateCatalogItemUseCase,
-            DeactivateCatalogItemUseCase deactivateCatalogItemUseCase) {
-        this.createCatalogItemUseCase = createCatalogItemUseCase;
-        this.getCatalogItemUseCase = getCatalogItemUseCase;
-        this.listCatalogItemsUseCase = listCatalogItemsUseCase;
-        this.updateCatalogItemUseCase = updateCatalogItemUseCase;
-        this.activateCatalogItemUseCase = activateCatalogItemUseCase;
-        this.deactivateCatalogItemUseCase = deactivateCatalogItemUseCase;
-    }
+  public CatalogItemController(
+      CreateCatalogItemUseCase createCatalogItemUseCase,
+      GetCatalogItemUseCase getCatalogItemUseCase,
+      ListCatalogItemsUseCase listCatalogItemsUseCase,
+      UpdateCatalogItemUseCase updateCatalogItemUseCase,
+      ActivateCatalogItemUseCase activateCatalogItemUseCase,
+      DeactivateCatalogItemUseCase deactivateCatalogItemUseCase) {
+    this.createCatalogItemUseCase = createCatalogItemUseCase;
+    this.getCatalogItemUseCase = getCatalogItemUseCase;
+    this.listCatalogItemsUseCase = listCatalogItemsUseCase;
+    this.updateCatalogItemUseCase = updateCatalogItemUseCase;
+    this.activateCatalogItemUseCase = activateCatalogItemUseCase;
+    this.deactivateCatalogItemUseCase = deactivateCatalogItemUseCase;
+  }
 
-    @PostMapping
-    ResponseEntity<CatalogItemResponse> create(@Valid @RequestBody CreateCatalogItemRequest request) {
-        var catalogItem = createCatalogItemUseCase.execute(new CreateCatalogItemCommand(
+  @PostMapping
+  ResponseEntity<CatalogItemResponse> create(@Valid @RequestBody CreateCatalogItemRequest request) {
+    var catalogItem =
+        createCatalogItemUseCase.execute(
+            new CreateCatalogItemCommand(
                 request.type(),
                 request.sku(),
                 request.name(),
@@ -66,23 +67,26 @@ public class CatalogItemController {
                 request.unit(),
                 request.basePrice(),
                 request.productionLeadDays()));
-        return ResponseEntity.created(URI.create("/api/catalog-items/" + catalogItem.id()))
-                .body(CatalogItemResponse.from(catalogItem));
-    }
+    return ResponseEntity.created(URI.create("/api/catalog-items/" + catalogItem.id()))
+        .body(CatalogHttpResponses.toCatalogItemResponse(catalogItem));
+  }
 
-    @GetMapping
-    List<CatalogItemResponse> list() {
-        return listCatalogItemsUseCase.execute().stream().map(CatalogItemResponse::from).toList();
-    }
+  @GetMapping
+  List<CatalogItemResponse> list() {
+    return CatalogHttpResponses.toCatalogItemResponses(listCatalogItemsUseCase.execute());
+  }
 
-    @GetMapping("/{catalogItemId}")
-    CatalogItemResponse getById(@PathVariable UUID catalogItemId) {
-        return CatalogItemResponse.from(getCatalogItemUseCase.execute(catalogItemId));
-    }
+  @GetMapping("/{catalogItemId}")
+  CatalogItemResponse getById(@PathVariable UUID catalogItemId) {
+    return CatalogHttpResponses.toCatalogItemResponse(getCatalogItemUseCase.execute(catalogItemId));
+  }
 
-    @PutMapping("/{catalogItemId}")
-    CatalogItemResponse update(@PathVariable UUID catalogItemId, @Valid @RequestBody UpdateCatalogItemRequest request) {
-        return CatalogItemResponse.from(updateCatalogItemUseCase.execute(new UpdateCatalogItemCommand(
+  @PutMapping("/{catalogItemId}")
+  CatalogItemResponse update(
+      @PathVariable UUID catalogItemId, @Valid @RequestBody UpdateCatalogItemRequest request) {
+    return CatalogHttpResponses.toCatalogItemResponse(
+        updateCatalogItemUseCase.execute(
+            new UpdateCatalogItemCommand(
                 catalogItemId,
                 request.type(),
                 request.sku(),
@@ -91,64 +95,48 @@ public class CatalogItemController {
                 request.unit(),
                 request.basePrice(),
                 request.productionLeadDays())));
-    }
+  }
 
-    @PatchMapping("/{catalogItemId}/activate")
-    CatalogItemResponse activate(@PathVariable UUID catalogItemId) {
-        return CatalogItemResponse.from(activateCatalogItemUseCase.execute(catalogItemId));
-    }
+  @PatchMapping("/{catalogItemId}/activate")
+  CatalogItemResponse activate(@PathVariable UUID catalogItemId) {
+    return CatalogHttpResponses.toCatalogItemResponse(
+        activateCatalogItemUseCase.execute(catalogItemId));
+  }
 
-    @PatchMapping("/{catalogItemId}/deactivate")
-    CatalogItemResponse deactivate(@PathVariable UUID catalogItemId) {
-        return CatalogItemResponse.from(deactivateCatalogItemUseCase.execute(catalogItemId));
-    }
+  @PatchMapping("/{catalogItemId}/deactivate")
+  CatalogItemResponse deactivate(@PathVariable UUID catalogItemId) {
+    return CatalogHttpResponses.toCatalogItemResponse(
+        deactivateCatalogItemUseCase.execute(catalogItemId));
+  }
 
-    public record CreateCatalogItemRequest(
-            @NotNull CatalogItemType type,
-            String sku,
-            @NotBlank String name,
-            String description,
-            @NotBlank String unit,
-            @NotNull @DecimalMin("0.00") BigDecimal basePrice,
-            @PositiveOrZero int productionLeadDays) {
-    }
+  public record CreateCatalogItemRequest(
+      @NotNull CatalogItemType type,
+      String sku,
+      @NotBlank String name,
+      String description,
+      @NotBlank String unit,
+      @NotNull @DecimalMin("0.00") BigDecimal basePrice,
+      @PositiveOrZero int productionLeadDays) {}
 
-            public record UpdateCatalogItemRequest(
-                @NotNull CatalogItemType type,
-                String sku,
-                @NotBlank String name,
-                String description,
-                @NotBlank String unit,
-                @NotNull @DecimalMin("0.00") BigDecimal basePrice,
-                @PositiveOrZero int productionLeadDays) {
-            }
+  public record UpdateCatalogItemRequest(
+      @NotNull CatalogItemType type,
+      String sku,
+      @NotBlank String name,
+      String description,
+      @NotBlank String unit,
+      @NotNull @DecimalMin("0.00") BigDecimal basePrice,
+      @PositiveOrZero int productionLeadDays) {}
 
-    public record CatalogItemResponse(
-            UUID id,
-            CatalogItemType type,
-            String sku,
-            String name,
-            String description,
-            String unit,
-            BigDecimal basePrice,
-            int productionLeadDays,
-            boolean active,
-            OffsetDateTime createdAt,
-            OffsetDateTime updatedAt) {
-
-        static CatalogItemResponse from(CatalogItem catalogItem) {
-            return new CatalogItemResponse(
-                    catalogItem.id(),
-                    catalogItem.type(),
-                    catalogItem.sku(),
-                    catalogItem.name(),
-                    catalogItem.description(),
-                    catalogItem.unit(),
-                    catalogItem.basePrice(),
-                    catalogItem.productionLeadDays(),
-                    catalogItem.active(),
-                    catalogItem.createdAt(),
-                    catalogItem.updatedAt());
-        }
-    }
+  public record CatalogItemResponse(
+      UUID id,
+      CatalogItemType type,
+      String sku,
+      String name,
+      String description,
+      String unit,
+      BigDecimal basePrice,
+      int productionLeadDays,
+      boolean active,
+      OffsetDateTime createdAt,
+      OffsetDateTime updatedAt) {}
 }

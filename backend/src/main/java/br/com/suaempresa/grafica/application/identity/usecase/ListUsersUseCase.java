@@ -9,13 +9,14 @@ import org.springframework.stereotype.Component;
 @Component
 public final class ListUsersUseCase {
 
-    private final UserAccountRepository userAccountRepository;
+  private final UserAccountRepository userAccountRepository;
 
-    public ListUsersUseCase(UserAccountRepository userAccountRepository) {
-        this.userAccountRepository = Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
-    }
+  public ListUsersUseCase(UserAccountRepository userAccountRepository) {
+    this.userAccountRepository =
+        Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
+  }
 
-    public List<UserAccount> execute() {
-        return userAccountRepository.findAll();
-    }
+  public List<UserAccount> execute() {
+    return userAccountRepository.findAll();
+  }
 }

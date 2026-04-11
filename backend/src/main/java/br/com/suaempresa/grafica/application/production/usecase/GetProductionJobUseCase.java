@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public final class GetProductionJobUseCase {
 
-    private final ProductionJobRepository productionJobRepository;
+  private final ProductionJobRepository productionJobRepository;
 
-    public GetProductionJobUseCase(ProductionJobRepository productionJobRepository) {
-        this.productionJobRepository = Objects.requireNonNull(productionJobRepository, "productionJobRepository must not be null");
-    }
+  public GetProductionJobUseCase(ProductionJobRepository productionJobRepository) {
+    this.productionJobRepository =
+        Objects.requireNonNull(productionJobRepository, "productionJobRepository must not be null");
+  }
 
-    public ProductionJob execute(UUID productionJobId) {
-        Objects.requireNonNull(productionJobId, "productionJobId must not be null");
-        return productionJobRepository.findById(productionJobId)
-                .orElseThrow(() -> new NoSuchElementException("production job not found"));
-    }
+  public ProductionJob execute(UUID productionJobId) {
+    Objects.requireNonNull(productionJobId, "productionJobId must not be null");
+    return productionJobRepository
+        .findById(productionJobId)
+        .orElseThrow(() -> new NoSuchElementException("production job not found"));
+  }
 }

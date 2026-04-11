@@ -6,5 +6,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SpringDataCustomerJpaRepository extends JpaRepository<CustomerJpaEntity, UUID> {
 
-    Optional<CustomerJpaEntity> findByDocument(String document);
+  Optional<CustomerJpaEntity> findByDocument(String document);
 }

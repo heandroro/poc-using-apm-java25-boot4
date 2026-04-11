@@ -8,7 +8,7 @@ import java.util.Set;
 
 public interface RoleRepository {
 
-    List<SystemRole> findAll();
+  List<SystemRole> findAll();
 
-    Map<RoleCode, SystemRole> findByCodes(Set<RoleCode> roleCodes);
+  Map<RoleCode, SystemRole> findByCodes(Set<RoleCode> roleCodes);
 }

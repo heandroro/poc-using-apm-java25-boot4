@@ -6,12 +6,11 @@ import java.time.OffsetDateTime;
 import java.util.UUID;
 
 public record RegisterInventoryMovementCommand(
-        UUID materialId,
-        InventoryMovementType type,
-        BigDecimal quantity,
-        BigDecimal unitCost,
-        String referenceType,
-        UUID referenceId,
-        OffsetDateTime occurredAt,
-        String notes) {
-}
+    UUID materialId,
+    InventoryMovementType type,
+    BigDecimal quantity,
+    BigDecimal unitCost,
+    String referenceType,
+    UUID referenceId,
+    OffsetDateTime occurredAt,
+    String notes) {}

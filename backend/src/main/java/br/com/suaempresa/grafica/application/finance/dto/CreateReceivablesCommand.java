@@ -6,14 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 public record CreateReceivablesCommand(
-        UUID orderId,
-        LocalDate issueDate,
-        List<InstallmentCommand> installments,
-        String notes) {
+    UUID orderId, LocalDate issueDate, List<InstallmentCommand> installments, String notes) {
 
-    public record InstallmentCommand(
-            int installmentNumber,
-            LocalDate dueDate,
-            BigDecimal amount) {
-    }
+  public record InstallmentCommand(int installmentNumber, LocalDate dueDate, BigDecimal amount) {}
 }

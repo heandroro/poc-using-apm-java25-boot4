@@ -18,28 +18,36 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ListCatalogItemsUseCaseTest {
 
-    @Mock
-    private CatalogItemRepository catalogItemRepository;
+  @Mock private CatalogItemRepository catalogItemRepository;
 
-    @Test
-    void should_return_all_catalog_items() {
-        var catalogItem = CatalogItem.create(UUID.randomUUID(), CatalogItemType.PRODUCT, "SKU-1", "Banner", "Desc", "un",
-                new BigDecimal("10.00"), 2, OffsetDateTime.now());
-        given(catalogItemRepository.findAll()).willReturn(List.of(catalogItem));
-        var useCase = new ListCatalogItemsUseCase(catalogItemRepository);
+  @Test
+  void should_return_all_catalog_items() {
+    var catalogItem =
+        CatalogItem.create(
+            UUID.randomUUID(),
+            CatalogItemType.PRODUCT,
+            "SKU-1",
+            "Banner",
+            "Desc",
+            "un",
+            new BigDecimal("10.00"),
+            2,
+            OffsetDateTime.now());
+    given(catalogItemRepository.findAll()).willReturn(List.of(catalogItem));
+    var useCase = new ListCatalogItemsUseCase(catalogItemRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).hasSize(1);
-    }
+    assertThat(result).hasSize(1);
+  }
 
-    @Test
-    void should_return_empty_list_when_no_catalog_items() {
-        given(catalogItemRepository.findAll()).willReturn(List.of());
-        var useCase = new ListCatalogItemsUseCase(catalogItemRepository);
+  @Test
+  void should_return_empty_list_when_no_catalog_items() {
+    given(catalogItemRepository.findAll()).willReturn(List.of());
+    var useCase = new ListCatalogItemsUseCase(catalogItemRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).isEmpty();
-    }
+    assertThat(result).isEmpty();
+  }
 }

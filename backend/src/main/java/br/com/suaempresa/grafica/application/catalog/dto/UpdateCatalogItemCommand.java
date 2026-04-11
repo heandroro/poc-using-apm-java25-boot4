@@ -5,12 +5,11 @@ import java.math.BigDecimal;
 import java.util.UUID;
 
 public record UpdateCatalogItemCommand(
-        UUID catalogItemId,
-        CatalogItemType type,
-        String sku,
-        String name,
-        String description,
-        String unit,
-        BigDecimal basePrice,
-        int productionLeadDays) {
-}
+    UUID catalogItemId,
+    CatalogItemType type,
+    String sku,
+    String name,
+    String description,
+    String unit,
+    BigDecimal basePrice,
+    int productionLeadDays) {}

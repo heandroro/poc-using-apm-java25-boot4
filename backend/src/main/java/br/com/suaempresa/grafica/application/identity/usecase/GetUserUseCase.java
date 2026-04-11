@@ -10,15 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public final class GetUserUseCase {
 
-    private final UserAccountRepository userAccountRepository;
+  private final UserAccountRepository userAccountRepository;
 
-    public GetUserUseCase(UserAccountRepository userAccountRepository) {
-        this.userAccountRepository = Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
-    }
+  public GetUserUseCase(UserAccountRepository userAccountRepository) {
+    this.userAccountRepository =
+        Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
+  }
 
-    public UserAccount execute(UUID userId) {
-        Objects.requireNonNull(userId, "userId must not be null");
-        return userAccountRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found"));
-    }
+  public UserAccount execute(UUID userId) {
+    Objects.requireNonNull(userId, "userId must not be null");
+    return userAccountRepository
+        .findById(userId)
+        .orElseThrow(() -> new NoSuchElementException("user not found"));
+  }
 }

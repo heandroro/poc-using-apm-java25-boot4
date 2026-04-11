@@ -24,46 +24,58 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ActivateUserUseCaseTest {
 
-    @Mock
-    private UserAccountRepository userAccountRepository;
+  @Mock private UserAccountRepository userAccountRepository;
 
-    private static final Clock FIXED_CLOCK = Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
+  private static final Clock FIXED_CLOCK =
+      Clock.fixed(Instant.parse("2026-04-10T22:00:00Z"), ZoneOffset.UTC);
 
-    @Test
-    void should_activate_inactive_user() {
-        var userId = UUID.randomUUID();
-        var user = UserAccount.create(userId, "User", "user@test.com", "$hash",
-                Set.of(RoleCode.ADMIN), OffsetDateTime.now(FIXED_CLOCK));
-        user.deactivate(OffsetDateTime.now(FIXED_CLOCK));
-        given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
-        given(userAccountRepository.update(any(UserAccount.class))).willAnswer(inv -> inv.getArgument(0));
-        var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
+  @Test
+  void should_activate_inactive_user() {
+    var userId = UUID.randomUUID();
+    var user =
+        UserAccount.create(
+            userId,
+            "User",
+            "user@test.com",
+            "$hash",
+            Set.of(RoleCode.ADMIN),
+            OffsetDateTime.now(FIXED_CLOCK));
+    user.deactivate(OffsetDateTime.now(FIXED_CLOCK));
+    given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
+    given(userAccountRepository.update(any(UserAccount.class)))
+        .willAnswer(inv -> inv.getArgument(0));
+    var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
 
-        var result = useCase.execute(userId);
+    var result = useCase.execute(userId);
 
-        assertThat(result.active()).isTrue();
-    }
+    assertThat(result.active()).isTrue();
+  }
 
-    @Test
-    void should_throw_when_user_not_found() {
-        var userId = UUID.randomUUID();
-        given(userAccountRepository.findById(userId)).willReturn(Optional.empty());
-        var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_user_not_found() {
+    var userId = UUID.randomUUID();
+    given(userAccountRepository.findById(userId)).willReturn(Optional.empty());
+    var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(userId))
-                .isInstanceOf(NoSuchElementException.class)
-                .hasMessage("user not found");
-    }
+    assertThatThrownBy(() -> useCase.execute(userId))
+        .isInstanceOf(NoSuchElementException.class)
+        .hasMessage("user not found");
+  }
 
-    @Test
-    void should_throw_when_user_already_active() {
-        var userId = UUID.randomUUID();
-        var user = UserAccount.create(userId, "User", "user@test.com", "$hash",
-                Set.of(RoleCode.ADMIN), OffsetDateTime.now(FIXED_CLOCK));
-        given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
-        var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
+  @Test
+  void should_throw_when_user_already_active() {
+    var userId = UUID.randomUUID();
+    var user =
+        UserAccount.create(
+            userId,
+            "User",
+            "user@test.com",
+            "$hash",
+            Set.of(RoleCode.ADMIN),
+            OffsetDateTime.now(FIXED_CLOCK));
+    given(userAccountRepository.findById(userId)).willReturn(Optional.of(user));
+    var useCase = new ActivateUserUseCase(userAccountRepository, FIXED_CLOCK);
 
-        assertThatThrownBy(() -> useCase.execute(userId))
-                .isInstanceOf(IllegalStateException.class);
-    }
+    assertThatThrownBy(() -> useCase.execute(userId)).isInstanceOf(IllegalStateException.class);
+  }
 }

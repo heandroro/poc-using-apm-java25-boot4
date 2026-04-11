@@ -32,88 +32,86 @@ import org.springframework.validation.beanvalidation.LocalValidatorFactoryBean;
 @ExtendWith(MockitoExtension.class)
 class QuoteWorkflowControllerWebMvcTest {
 
-    private MockMvc mockMvc;
+  private MockMvc mockMvc;
 
-    @Mock
-    private SendQuoteUseCase sendQuoteUseCase;
+  @Mock private SendQuoteUseCase sendQuoteUseCase;
 
-    @Mock
-    private ApproveQuoteUseCase approveQuoteUseCase;
+  @Mock private ApproveQuoteUseCase approveQuoteUseCase;
 
-    @Mock
-    private ExpireQuoteUseCase expireQuoteUseCase;
+  @Mock private ExpireQuoteUseCase expireQuoteUseCase;
 
-    @Mock
-    private RejectQuoteUseCase rejectQuoteUseCase;
+  @Mock private RejectQuoteUseCase rejectQuoteUseCase;
 
-    @Mock
-    private GetCatalogItemUseCase getCatalogItemUseCase;
+  @Mock private GetCatalogItemUseCase getCatalogItemUseCase;
 
-    @BeforeEach
-    void setUp() {
-        var validator = new LocalValidatorFactoryBean();
-        validator.afterPropertiesSet();
+  @BeforeEach
+  void setUp() {
+    var validator = new LocalValidatorFactoryBean();
+    validator.afterPropertiesSet();
 
-        mockMvc = MockMvcBuilders.standaloneSetup(new QuoteWorkflowController(
-                        sendQuoteUseCase,
-                        approveQuoteUseCase,
-                        expireQuoteUseCase,
-                        rejectQuoteUseCase,
-                        getCatalogItemUseCase))
-                .setControllerAdvice(new ApiExceptionHandler())
-                .setValidator(validator)
-                .build();
-    }
+    mockMvc =
+        MockMvcBuilders.standaloneSetup(
+                new QuoteWorkflowController(
+                    sendQuoteUseCase,
+                    approveQuoteUseCase,
+                    expireQuoteUseCase,
+                    rejectQuoteUseCase,
+                    getCatalogItemUseCase))
+            .setControllerAdvice(new ApiExceptionHandler())
+            .setValidator(validator)
+            .build();
+  }
 
-    @Test
-    void should_send_quote_when_quote_is_draft() throws Exception {
-        var quoteId = UUID.randomUUID();
-        var customerId = UUID.randomUUID();
-        var createdBy = UUID.randomUUID();
-        var catalogItemId = UUID.randomUUID();
-        var itemId = UUID.randomUUID();
-        var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
-        var catalogItem = CatalogItem.create(
-                catalogItemId,
-                CatalogItemType.PRODUCT,
-                "SKU-QUOTE-2",
-                "Cartao",
-                "Cartao premium",
-                "UN",
-                new BigDecimal("20.00"),
-                2,
-                now);
-        var quote = Quote.create(
-                quoteId,
-                customerId,
-                createdBy,
-                List.of(new QuoteItem(
-                        itemId,
-                        catalogItemId,
-                        "Cartao premium",
-                        2,
-                        Money.of("20.00"),
-                        Money.zero())),
-                now);
-        quote.send(now);
-        given(sendQuoteUseCase.execute(quoteId)).willReturn(quote);
-        given(getCatalogItemUseCase.execute(catalogItemId)).willReturn(catalogItem);
+  @Test
+  void should_send_quote_when_quote_is_draft() throws Exception {
+    var quoteId = UUID.randomUUID();
+    var customerId = UUID.randomUUID();
+    var createdBy = UUID.randomUUID();
+    var catalogItemId = UUID.randomUUID();
+    var itemId = UUID.randomUUID();
+    var now = OffsetDateTime.parse("2026-04-11T10:15:30Z");
+    var catalogItem =
+        CatalogItem.create(
+            catalogItemId,
+            CatalogItemType.PRODUCT,
+            "SKU-QUOTE-2",
+            "Cartao",
+            "Cartao premium",
+            "UN",
+            new BigDecimal("20.00"),
+            2,
+            now);
+    var quote =
+        Quote.create(
+            quoteId,
+            customerId,
+            createdBy,
+            List.of(
+                new QuoteItem(
+                    itemId, catalogItemId, "Cartao premium", 2, Money.of("20.00"), Money.zero())),
+            now);
+    quote.send(now);
+    given(sendQuoteUseCase.execute(quoteId)).willReturn(quote);
+    given(getCatalogItemUseCase.execute(catalogItemId)).willReturn(catalogItem);
 
-        mockMvc.perform(post("/api/quotes/{quoteId}/send", quoteId))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.id").value(quoteId.toString()))
-                .andExpect(jsonPath("$.status").value("SENT"))
-                .andExpect(jsonPath("$.items[0].catalogItem.name").value("Cartao"));
-    }
+    mockMvc
+        .perform(post("/api/quotes/{quoteId}/send", quoteId))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.id").value(quoteId.toString()))
+        .andExpect(jsonPath("$.status").value("SENT"))
+        .andExpect(jsonPath("$.items[0].catalogItem.name").value("Cartao"));
+  }
 
-    @Test
-    void should_return_problem_detail_when_quote_cannot_be_sent() throws Exception {
-        var quoteId = UUID.randomUUID();
-        given(sendQuoteUseCase.execute(quoteId)).willThrow(new IllegalStateException("only draft quotes can be sent"));
+  @Test
+  void should_return_problem_detail_when_quote_cannot_be_sent() throws Exception {
+    var quoteId = UUID.randomUUID();
+    given(sendQuoteUseCase.execute(quoteId))
+        .willThrow(new IllegalStateException("only draft quotes can be sent"));
 
-        mockMvc.perform(post("/api/quotes/{quoteId}/send", quoteId))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.detail").value("only draft quotes can be sent"))
-                .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/409"));
-    }
+    mockMvc
+        .perform(post("/api/quotes/{quoteId}/send", quoteId))
+        .andExpect(status().isConflict())
+        .andExpect(jsonPath("$.detail").value("only draft quotes can be sent"))
+        .andExpect(jsonPath("$.type").value("https://api.grafica.local/errors/409"));
+  }
 }

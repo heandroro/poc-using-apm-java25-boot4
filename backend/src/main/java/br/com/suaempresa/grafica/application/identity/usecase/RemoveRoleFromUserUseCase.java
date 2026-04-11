@@ -14,28 +14,31 @@ import org.springframework.stereotype.Component;
 @Component
 public final class RemoveRoleFromUserUseCase {
 
-    private final UserAccountRepository userAccountRepository;
-    private final Clock clock;
+  private final UserAccountRepository userAccountRepository;
+  private final Clock clock;
 
-    public RemoveRoleFromUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
-        this.userAccountRepository = Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
-    }
+  public RemoveRoleFromUserUseCase(UserAccountRepository userAccountRepository, Clock clock) {
+    this.userAccountRepository =
+        Objects.requireNonNull(userAccountRepository, "userAccountRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
 
-    public UserAccount execute(UUID userId, RoleCode roleCode) {
-        Objects.requireNonNull(userId, "userId must not be null");
-        Objects.requireNonNull(roleCode, "roleCode must not be null");
-        var user = userAccountRepository.findById(userId)
-                .orElseThrow(() -> new NoSuchElementException("user not found"));
-        if (!user.roles().contains(roleCode)) {
-            throw new IllegalStateException("user does not have role");
-        }
-        if (user.roles().size() == 1) {
-            throw new IllegalStateException("user must have at least one role");
-        }
-        var updatedRoles = EnumSet.copyOf(user.roles());
-        updatedRoles.remove(roleCode);
-        var updated = user.withRoles(updatedRoles, OffsetDateTime.now(clock));
-        return userAccountRepository.update(updated);
+  public UserAccount execute(UUID userId, RoleCode roleCode) {
+    Objects.requireNonNull(userId, "userId must not be null");
+    Objects.requireNonNull(roleCode, "roleCode must not be null");
+    var user =
+        userAccountRepository
+            .findById(userId)
+            .orElseThrow(() -> new NoSuchElementException("user not found"));
+    if (!user.roles().contains(roleCode)) {
+      throw new IllegalStateException("user does not have role");
     }
+    if (user.roles().size() == 1) {
+      throw new IllegalStateException("user must have at least one role");
+    }
+    var updatedRoles = EnumSet.copyOf(user.roles());
+    updatedRoles.remove(roleCode);
+    var updated = user.withRoles(updatedRoles, OffsetDateTime.now(clock));
+    return userAccountRepository.update(updated);
+  }
 }

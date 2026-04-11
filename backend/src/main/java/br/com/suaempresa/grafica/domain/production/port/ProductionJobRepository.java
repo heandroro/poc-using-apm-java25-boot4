@@ -7,13 +7,13 @@ import java.util.UUID;
 
 public interface ProductionJobRepository {
 
-    Optional<ProductionJob> findById(UUID id);
+  Optional<ProductionJob> findById(UUID id);
 
-    Optional<ProductionJob> findByOrderId(UUID orderId);
+  Optional<ProductionJob> findByOrderId(UUID orderId);
 
-    List<ProductionJob> findAll();
+  List<ProductionJob> findAll();
 
-    ProductionJob save(ProductionJob productionJob);
+  ProductionJob save(ProductionJob productionJob);
 
-    ProductionJob update(ProductionJob productionJob);
+  ProductionJob update(ProductionJob productionJob);
 }

@@ -17,26 +17,29 @@ import org.mockito.junit.jupiter.MockitoExtension;
 @ExtendWith(MockitoExtension.class)
 class ListCustomersUseCaseTest {
 
-    @Mock
-    private CustomerRepository customerRepository;
+  @Mock private CustomerRepository customerRepository;
 
-    @Test
-    void should_return_all_customers() {
-        var c1 = Customer.create(UUID.randomUUID(), CustomerType.COMPANY, "A", null, null, OffsetDateTime.now());
-        var c2 = Customer.create(UUID.randomUUID(), CustomerType.PERSON, "B", null, null, OffsetDateTime.now());
-        given(customerRepository.findAll()).willReturn(List.of(c1, c2));
-        var useCase = new ListCustomersUseCase(customerRepository);
+  @Test
+  void should_return_all_customers() {
+    var c1 =
+        Customer.create(
+            UUID.randomUUID(), CustomerType.COMPANY, "A", null, null, OffsetDateTime.now());
+    var c2 =
+        Customer.create(
+            UUID.randomUUID(), CustomerType.PERSON, "B", null, null, OffsetDateTime.now());
+    given(customerRepository.findAll()).willReturn(List.of(c1, c2));
+    var useCase = new ListCustomersUseCase(customerRepository);
 
-        var result = useCase.execute();
+    var result = useCase.execute();
 
-        assertThat(result).hasSize(2);
-    }
+    assertThat(result).hasSize(2);
+  }
 
-    @Test
-    void should_return_empty_list_when_no_customers() {
-        given(customerRepository.findAll()).willReturn(List.of());
-        var useCase = new ListCustomersUseCase(customerRepository);
+  @Test
+  void should_return_empty_list_when_no_customers() {
+    given(customerRepository.findAll()).willReturn(List.of());
+    var useCase = new ListCustomersUseCase(customerRepository);
 
-        assertThat(useCase.execute()).isEmpty();
-    }
+    assertThat(useCase.execute()).isEmpty();
+  }
 }

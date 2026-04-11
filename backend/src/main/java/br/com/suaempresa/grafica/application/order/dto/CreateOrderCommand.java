@@ -5,9 +5,8 @@ import java.util.List;
 import java.util.UUID;
 
 public record CreateOrderCommand(
-        UUID customerId,
-        UUID createdBy,
-        LocalDate dueDate,
-        String paymentTerms,
-        List<CreateOrderItemCommand> items) {
-}
+    UUID customerId,
+    UUID createdBy,
+    LocalDate dueDate,
+    String paymentTerms,
+    List<CreateOrderItemCommand> items) {}

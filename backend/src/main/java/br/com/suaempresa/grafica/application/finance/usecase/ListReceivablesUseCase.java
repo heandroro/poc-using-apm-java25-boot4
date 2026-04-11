@@ -10,16 +10,17 @@ import org.springframework.stereotype.Component;
 @Component
 public class ListReceivablesUseCase {
 
-    private final ReceivableRepository receivableRepository;
+  private final ReceivableRepository receivableRepository;
 
-    public ListReceivablesUseCase(ReceivableRepository receivableRepository) {
-        this.receivableRepository = Objects.requireNonNull(receivableRepository, "receivableRepository must not be null");
-    }
+  public ListReceivablesUseCase(ReceivableRepository receivableRepository) {
+    this.receivableRepository =
+        Objects.requireNonNull(receivableRepository, "receivableRepository must not be null");
+  }
 
-    public List<Receivable> execute(UUID orderId) {
-        if (orderId == null) {
-            return receivableRepository.findAll();
-        }
-        return receivableRepository.findByOrderId(orderId);
+  public List<Receivable> execute(UUID orderId) {
+    if (orderId == null) {
+      return receivableRepository.findAll();
     }
+    return receivableRepository.findByOrderId(orderId);
+  }
 }

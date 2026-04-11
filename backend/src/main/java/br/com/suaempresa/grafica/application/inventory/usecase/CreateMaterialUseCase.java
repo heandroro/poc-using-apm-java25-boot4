@@ -12,32 +12,36 @@ import org.springframework.stereotype.Component;
 @Component
 public final class CreateMaterialUseCase {
 
-    private final MaterialRepository materialRepository;
-    private final Clock clock;
+  private final MaterialRepository materialRepository;
+  private final Clock clock;
 
-    public CreateMaterialUseCase(MaterialRepository materialRepository, Clock clock) {
-        this.materialRepository = Objects.requireNonNull(materialRepository, "materialRepository must not be null");
-        this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  public CreateMaterialUseCase(MaterialRepository materialRepository, Clock clock) {
+    this.materialRepository =
+        Objects.requireNonNull(materialRepository, "materialRepository must not be null");
+    this.clock = Objects.requireNonNull(clock, "clock must not be null");
+  }
+
+  public Material execute(CreateMaterialCommand command) {
+    Objects.requireNonNull(command, "command must not be null");
+    if (command.sku() != null && !command.sku().isBlank()) {
+      materialRepository
+          .findBySku(command.sku().trim())
+          .ifPresent(
+              existing -> {
+                throw new IllegalStateException("material sku already exists");
+              });
     }
 
-    public Material execute(CreateMaterialCommand command) {
-        Objects.requireNonNull(command, "command must not be null");
-        if (command.sku() != null && !command.sku().isBlank()) {
-            materialRepository.findBySku(command.sku().trim())
-                    .ifPresent(existing -> {
-                        throw new IllegalStateException("material sku already exists");
-                    });
-        }
-
-        var now = OffsetDateTime.now(clock);
-        var material = Material.create(
-                UUID.randomUUID(),
-                command.sku(),
-                command.name(),
-                command.unit(),
-                command.minimumStock(),
-                command.averageCost(),
-                now);
-        return materialRepository.save(material);
-    }
+    var now = OffsetDateTime.now(clock);
+    var material =
+        Material.create(
+            UUID.randomUUID(),
+            command.sku(),
+            command.name(),
+            command.unit(),
+            command.minimumStock(),
+            command.averageCost(),
+            now);
+    return materialRepository.save(material);
+  }
 }
