@@ -1,0 +1,8 @@
+target/
+.git/
+.github/
+.vscode/
+README.md
+docs/
+apm_modules/
+*.log

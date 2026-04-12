@@ -123,6 +123,128 @@ cd backend
 mvn verify
 ```
 
+## Infra local
+
+Existem tres trilhas para execucao local da aplicacao:
+
+- `infra/local/docker-compose.yml` para bootstrap rapido com PostgreSQL e uma instancia da aplicacao.
+- `infra/local/kind/` para simulacao mais fiel de Kubernetes, com PostgreSQL dentro do cluster, `Ingress NGINX` e operacao de replicas via `kubectl scale`.
+- `infra/local/kind/` aplicado no contexto `docker-desktop` (Kubernetes embutido no Docker Desktop), usando `kubectl port-forward` para acesso externo.
+
+Guia detalhado da arquitetura local, fluxos, operacao e troubleshooting:
+
+- [infra/local/README.md](infra/local/README.md)
+- [infra/local/PREREQUISITES.md](infra/local/PREREQUISITES.md) — instalacao de pre-requisitos para macOS, Linux e Windows
+- [infra/local/KUBERNETES.md](infra/local/KUBERNETES.md) — guia de operacao Kubernetes (kubectl, contextos, troubleshooting e k9s)
+- [infra/local/CONTAINER_COMMUNICATION.md](infra/local/CONTAINER_COMMUNICATION.md) — como app, banco, services e ingress se comunicam
+
+### Kind com Ingress
+
+Pre-requisitos:
+
+- Docker Desktop ativo
+- `kubectl` instalado
+- `kind` instalado (binario local em `.tools/kind` nao esta no controle de versao — o bootstrap o baixa automaticamente se necessario)
+- entrada local no `/etc/hosts`: `127.0.0.1 grafica.local`
+
+Subir o cluster local, buildar a imagem, carregar no Kind e aplicar os manifests:
+
+```bash
+cd infra/local/kind
+./bootstrap.sh
+```
+
+Validacoes uteis via Ingress:
+
+```bash
+curl http://grafica.local/actuator/health/liveness
+curl http://grafica.local/actuator/health/readiness
+curl http://grafica.local/api/system/ping
+```
+
+Comandos uteis de operacao no cluster:
+
+```bash
+kubectl get pods,svc,ingress -n grafica-local
+kubectl rollout status deployment/grafica-app -n grafica-local
+kubectl scale deployment/grafica-app -n grafica-local --replicas=1
+kubectl scale deployment/grafica-app -n grafica-local --replicas=3
+```
+
+Remover o cluster Kind:
+
+```bash
+cd infra/local/kind
+
+# Remover apenas o cluster Kind
+./teardown.sh --kind
+
+# Remover tudo de uma vez (Kind + Compose + Docker Desktop)
+./teardown.sh --all
+```
+
+### Docker Desktop Kubernetes (sem Kind)
+
+Usa o cluster integrado ao Docker Desktop sem necessidade de instalar `kind`. O acesso a aplicacao e feito por `port-forward`.
+
+Pre-requisitos:
+
+- Docker Desktop ativo com Kubernetes habilitado
+- `kubectl` instalado
+
+Aplicar manifests:
+
+```bash
+kubectl config use-context docker-desktop
+kubectl apply -f infra/local/kind/namespace.yaml
+kubectl apply -f infra/local/kind/postgres.yaml
+kubectl apply -f infra/local/kind/app.yaml
+kubectl -n grafica-local port-forward svc/grafica-app 18080:80
+```
+
+Validar via port-forward:
+
+```bash
+curl -fsS http://127.0.0.1:18080/actuator/health/readiness
+curl -fsS http://127.0.0.1:18080/api/system/ping
+```
+
+Remover recursos:
+
+```bash
+cd infra/local/kind
+./teardown.sh --docker-desktop
+```
+
+### Docker Compose
+
+Subir banco e aplicacao localmente com rebuild da imagem:
+
+```bash
+cd infra/local
+docker compose up --build
+```
+
+Parar e remover os containers, rede e volume do banco:
+
+```bash
+cd infra/local
+docker compose down -v
+```
+
+Portas locais disponiveis no fluxo Compose:
+
+- `localhost:5432` - PostgreSQL
+- `localhost:8080` - grafica-app
+
+Checks uteis para validar o fluxo Compose:
+
+```bash
+curl http://localhost:8080/actuator/health/readiness
+curl http://localhost:8080/actuator/health/liveness
+curl http://localhost:8080/api/system/ping
+```
+
 ## APM e convencoes do projeto
 
 Este repositorio usa APM para manter instrucoes, skills e agentes consistentes com o codigo.

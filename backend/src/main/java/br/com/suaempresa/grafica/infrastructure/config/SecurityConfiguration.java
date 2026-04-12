@@ -19,44 +19,52 @@ import org.springframework.security.web.SecurityFilterChain;
 @Configuration
 public class SecurityConfiguration {
 
+  private static final String ADMIN = "ADMIN";
+  private static final String SALES = "SALES";
+  private static final String PRODUCTION = "PRODUCTION";
+  private static final String FINANCE = "FINANCE";
+  private static final String[] PUBLIC_PATHS = {
+    "/actuator/health",
+    "/actuator/health/**",
+    "/actuator/info",
+    "/api/system/ping",
+    "/v3/api-docs/**",
+    "/v3/api-docs.yaml",
+    "/swagger-ui.html",
+    "/swagger-ui/**"
+  };
+
   @Bean
-  SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+  SecurityFilterChain securityFilterChain(HttpSecurity http) {
     return http.csrf(AbstractHttpConfigurer::disable)
         .authorizeHttpRequests(
             authorize ->
                 authorize
-                    .requestMatchers(
-                        "/actuator/health",
-                        "/actuator/info",
-                        "/api/system/ping",
-                        "/v3/api-docs/**",
-                        "/v3/api-docs.yaml",
-                        "/swagger-ui.html",
-                        "/swagger-ui/**")
+                    .requestMatchers(PUBLIC_PATHS)
                     .permitAll()
                     .requestMatchers("/api/users/**", "/api/roles/**")
-                    .hasRole("ADMIN")
+                    .hasRole(ADMIN)
                     .requestMatchers("/api/catalog-items/**")
-                    .hasAnyRole("ADMIN", "SALES")
+                    .hasAnyRole(ADMIN, SALES)
                     .requestMatchers("/api/materials/**")
-                    .hasAnyRole("ADMIN", "PRODUCTION")
+                    .hasAnyRole(ADMIN, PRODUCTION)
                     .requestMatchers(HttpMethod.POST, "/api/orders")
-                    .hasAnyRole("ADMIN", "SALES")
+                    .hasAnyRole(ADMIN, SALES)
                     .requestMatchers(
                         HttpMethod.PATCH, "/api/orders/*/approve", "/api/orders/*/cancel")
-                    .hasAnyRole("ADMIN", "SALES")
+                    .hasAnyRole(ADMIN, SALES)
                     .requestMatchers(HttpMethod.PATCH, "/api/orders/*/mark-ready")
-                    .hasAnyRole("ADMIN", "PRODUCTION")
+                    .hasAnyRole(ADMIN, PRODUCTION)
                     .requestMatchers(HttpMethod.PATCH, "/api/orders/*/deliver")
-                    .hasAnyRole("ADMIN", "SALES")
+                    .hasAnyRole(ADMIN, SALES)
                     .requestMatchers("/api/production-jobs/**")
-                    .hasAnyRole("ADMIN", "PRODUCTION")
+                    .hasAnyRole(ADMIN, PRODUCTION)
                     .requestMatchers("/api/receivables/**")
-                    .hasAnyRole("ADMIN", "FINANCE")
+                    .hasAnyRole(ADMIN, FINANCE)
                     .requestMatchers("/api/customers/**", "/api/quotes/**")
-                    .hasAnyRole("ADMIN", "SALES")
+                    .hasAnyRole(ADMIN, SALES)
                     .requestMatchers("/api/orders/**")
-                    .hasAnyRole("ADMIN", "SALES", "PRODUCTION", "FINANCE")
+                    .hasAnyRole(ADMIN, SALES, PRODUCTION, FINANCE)
                     .anyRequest()
                     .authenticated())
         .httpBasic(Customizer.withDefaults())

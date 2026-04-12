@@ -1,0 +1,44 @@
+services:
+  postgres:
+    image: postgres:17.4
+    container_name: grafica-postgres
+    environment:
+      POSTGRES_DB: grafica
+      POSTGRES_USER: grafica
+      POSTGRES_PASSWORD: grafica
+    ports:
+      - "5432:5432"
+    volumes:
+      - grafica-postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grafica -d grafica"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+  grafica-app:
+    build:
+      context: ../../backend
+      dockerfile: Dockerfile
+    container_name: grafica-app
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/grafica
+      DB_USERNAME: grafica
+      DB_PASSWORD: grafica
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    stop_grace_period: 40s
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+volumes:
+  grafica-postgres-data:

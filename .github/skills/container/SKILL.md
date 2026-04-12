@@ -1,6 +1,6 @@
 ---
 name: container
-description: Containerização com Dockerfile multi-stage, Jib, Cloud Native Buildpacks, GraalVM Native e health probes
+description: Containerização com Dockerfile multi-stage, Jib, Cloud Native Buildpacks, GraalVM Native, health probes e operacao local com Docker Desktop Kubernetes/Kind
 ---
 
 # Container
@@ -25,6 +25,7 @@ Skill para containerização de aplicações Java 25 + Spring Boot 4.
 | Arquivo | Conteúdo |
 |---------|----------|
 | `dockerfile-guide.md` | Boas práticas, multi-stage, health probes, alternativas Jib/Buildpacks |
+| `local-kubernetes-guide.md` | Operacao local com Docker Desktop Kubernetes e Kind (contextos, deploy, port-forward, teardown) |
 
 ## Abordagens de build
 
@@ -63,6 +64,16 @@ Ver `examples/Dockerfile-native` — imagem ~50MB, startup < 100ms.
 - Habilitar no `application.yml`: `management.endpoint.health.probes.enabled=true`.
 - Grupos: `liveness` inclui `livenessState`; `readiness` inclui `readinessState,db,redis`.
 - Ver `examples/kubernetes-probes.yml` para configuração Spring Boot + Kubernetes deployment.
+
+## Kubernetes local (Docker Desktop + Kind)
+
+- Docker Desktop Kubernetes e Kind sao suportados para operacao local.
+- Em Docker Desktop, o fluxo padrao de acesso externo e via `kubectl port-forward`.
+- Em Kind, o fluxo padrao de acesso externo e via Ingress NGINX (`grafica.local`).
+- Troca de contexto:
+	- `kubectl config use-context docker-desktop`
+	- `kubectl config use-context kind-grafica-local`
+- Referencia rapida: `references/local-kubernetes-guide.md`.
 
 ## Análise de imagem com Dive
 

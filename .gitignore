@@ -4,3 +4,6 @@ apm_modules/
 
 # Maven build output
 target/
+
+# Binarios de ferramentas locais (ex: kind baixado pelo bootstrap)
+.tools/
